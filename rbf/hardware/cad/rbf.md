@@ -1,0 +1,95 @@
+# Remove Before Flight (RBF) — estrutura genérica Serra Rocketry (v0.2)
+
+[← Voltar ao índice](../../../README.md)
+
+Arquivo: `rbf.scad` (OpenSCAD paramétrico)
+Status: **rascunho inicial (v0.2)** — medidas parametrizadas, ainda sem validação de malha desta revisão.
+
+## O que é
+
+Trava de segurança *Remove Before Flight* (RBF) genérica para qualquer missão: vareta Ø2 × 200 mm com bandeira que, quando inserida, aciona o endstop (microswitch) e impede o computador de bordo de ligar.
+
+Nesta revisão (pedido do Angelo):
+
+- **Nada preso por fora do tubo**, exceto as cabeças cônicas Allen dos 2 parafusos M3 radiais e a própria vareta/bandeira.
+- **Estrutura toda por dentro do tubo**: guia reta de ponta a ponta da corda secante + cradle do microswitch + duas sapatas internas com porca M3.
+- A **vareta atravessa o tubo inteiro**: entra por um furo Ø2,8 numa parede, corre pela guia interna e sai pelo furo Ø2,8 da parede oposta.
+- **Microswitch girado 90° em relação a Z**: corpo e alavanca alinhados à direção da vareta (Y); a alavanca pivota em Z e o rolete entra por uma **janela lateral na guia**, sendo empurrado de lado pela vareta.
+- **2 parafusos M3 Allen de cabeça cônica (90°)**, normais à superfície do tubo, **um de cada lado**, fixando a estrutura interna pelas paredes (porca em bolsão hexagonal no boss interno).
+- O trecho do tubo do foguete é renderizado **transparente** para ver o mecanismo dentro.
+
+## Peças / componentes
+
+| Item | Material / observação |
+|------|-----------------------|
+| **Estrutura interna** | Impressa. Guia Ø6/Ø2,5 de ponta a ponta (~65 mm de corda interna, pontas acompanham a curvatura interna com folga de 0,2 mm) + prateleira do switch + nervura de união + 2 bosses radiais com bolsão de porca M3 + braços até as pontas da guia. Tem uma janela lateral na guia para o rolete do switch. |
+| **Microswitch (endstop)** | KW11-3Z genérico de impressora 3D (referência de forma: [GrabCAD "Microswitch" — microswitch-10](https://grabcad.com/library/microswitch-10), KW11-3Z-B ≈ L19 × W6 × H17 mm, corpo 19,8 × 6,4 × 10,2 mm). 3 terminais, alavanca com rolete Ø5, 2 furos Ø2,35 mm espaçados 9,5 mm. Modelado como referência. |
+| **Vareta RBF** | Ø2 × 200 mm, ponta chanfrada; atravessa a guia e sai ~10 mm além do OD na parede oposta (`saida_vareta`). |
+| **Bandeira RBF** | Impressa em vermelho: placa 50 × 25 × 1 mm com cantos arredondados + luva Ø6,4 × 14 mm (furo Ø2,2) na ponta externa da vareta. |
+| **Parafusos** | 2 × M3×10 Allen de cabeça cônica 90° (um radial de cada lado, assento cônico raso de 0,8 mm na parede) + 2 porcas M3 hexagonais nos bosses internos; 2 × M2×10 autoatarraxantes fixando o microswitch na prateleira (furo piloto Ø1,7). |
+
+## Geometria secante
+
+Coordenadas: eixo do foguete em **Z**; a vareta corre ao longo de **Y**, com a linha da vareta a `d_secante = 38 mm` do eixo do tubo (parede interna em r = 50 mm → folga de ~11 mm entre a superfície da vareta e a parede mais próxima).
+
+- A corda cruza a parede nos dois lados: entrada em `y ≈ −32,5/−35,5 mm` (interno/externo) e saída simétrica em `y ≈ +32,5/+35,5 mm`; dois furos Ø2,8 coaxiais.
+- A guia interna vai de uma parede interna à outra (~65 mm); o furo Ø2,5 guia a vareta e tem uma janela lateral na altura do switch (`y_switch = 18 mm`, junto à saída).
+- O microswitch fica ao lado da guia no lado interno (-X), girado 90° em relação a Z: corpo ao longo de Y, alavanca pivotando em Z; o rolete invade parcialmente o furo da guia em repouso e é empurrado lateralmente ~1,2 mm quando a vareta passa, acionando o switch (e retorna ao retirar a vareta).
+- Os 2 parafusos M3 são radiais (normais à superfície), um em cada lado, deslocados 12° na circunferência em relação aos furos da vareta (`alpha_m3 = ±(43,05° + 12°)`).
+- Curso da vareta: de totalmente fora (`ponta = -40,5 mm`) até inserida com a ponta saindo 10 mm além do OD oposto (`ponta = +45,5 mm`).
+
+## Parâmetros principais (`rbf.scad`)
+
+| Parâmetro | Valor inicial | Descrição |
+|-----------|---------------|-----------|
+| `tubo_id`, `tubo_parede`, `tubo_len` | 100, 2, 120 mm | Tubo de referência (ID 100 / OD 104 / trecho axial) |
+| `d_secante` | 38 mm | Distância do eixo do tubo à linha da vareta (corda) |
+| `vareta_d`, `vareta_len` | 2, 200 mm | Vareta RBF |
+| `guia_id`, `guia_od` | 2,5 / 6,0 mm | Guia interna de ponta a ponta |
+| `furo_vareta_d` | 2,8 mm | Furos coaxiais nas duas paredes |
+| `saida_vareta`, `folga_fora` | 10 / 5 mm | Quanto a ponta sai além da parede oposta; afastamento quando fora |
+| `d_secante`, `y_switch` | 38, 18 mm | Linha da corda e posição Y do rolete do switch |
+| `m3_len`, `m3_cab_d`, `m3_cone_prof` | 10 / 6,0 / 0,8 mm | Parafuso M3 Allen cabeça cônica e assento na parede |
+| `m3_boss_comp` | 8 mm | Comprimento radial do boss interno (porca) |
+| `screw_ang_off` | 12° | Deslocamento angular dos parafusos radiais em relação à corda |
+| `bandeira_l`, `bandeira_h`, `bandeira_esp` | 50 / 25 / 1 mm | Bandeira genérica |
+| `sw_l`, `sw_t`, `sw_h` | 19,8 / 6,4 / 10,2 mm | Corpo do microswitch KW11-3Z |
+| `sw_furo_esp`, `sw_furo_d`, `sw_furo_zoff` | 9,5 / 2,35 / 0 mm | Furos de montagem (confirmar altura real no switch comprado) |
+| `sw_lev_compr`, `sw_roller_r`, `curso_lever` | 14,5 / 2,5 / 1,2 mm | Alavanca, rolete e curso lateral de acionamento |
+
+> ⚠️ **Medidas iniciais**: tubo ID 100 / parede 2 (mesma hipótese do acoplador), dimensões do microswitch conforme referência KW11-3Z-B ilustrativa. Conferir com paquímetro o switch real e o OD real do tubo de cada missão antes de fabricar. O assento cônico é raso (0,8 mm) porque a parede de 2 mm é fina; a cabeça fica ~0,5 mm saliente — ajustar `m3_cone_prof`/tipo de parafuso conforme a parede real.
+
+## Modos do OpenSCAD
+
+| Modo | Saída |
+|------|-------|
+| `montado` | Conjunto montado com tubo transparente (padrão; `avanco_estatico = 1` = vareta inserida atravessando o tubo) |
+| `xray` | Conjunto com tubo mais translúcido |
+| `corte` | Meia-seção em z = 0 (mostra a corda secante, guia, vareta, alavanca e switch) |
+| `explodido` | Vista explodida (vareta para fora, estrutura interna deslocada, parafusos radiais afastados) |
+| `animacao` | Usa `$t` (0→1) para pausa fora → inserção → pausa acionado → recolhe |
+| `pecas` | Peças imprimíveis lado a lado (estrutura interna + bandeira) |
+| `estrutura_interna`, `tubo`, `vareta`, `bandeira`, `endstop` | Exportação individual (STL/3MF) |
+
+Exemplo de exportação de peça:
+
+```bash
+openscad -o estrutura_interna.stl -D 'modo="estrutura_interna"' rbf.scad
+```
+
+## Observações de montagem
+
+- A estrutura interna entra pela extremidade aberta do módulo do tubo antes de fechar; os furos radiais M3 da parede alinham com os bosses internos (ângulos `±55°` no plano z = 0).
+- Os 2 parafusos M3 vêm de fora, normais à superfície, com cabeça cônica assentada no cone raso da parede; rosqueiam nas porcas M3 colocadas nos bolsões hexagonais dos bosses internos.
+- O microswitch é fixado na prateleira interna com os 2 parafusos M2 (piloto Ø1,7; se usar inserto ou porca, ajustar `m2_piloto_d`/espessura).
+- A vareta passa pelos furos Ø2,8 das duas paredes, pela guia Ø2,5 e sai do lado oposto; a bandeira é uma peça separada que desliza na ponta externa da vareta.
+
+## Próximos passos
+
+- [ ] Abrir no OpenSCAD e conferir visualmente montado/corte/explodido/animacao.
+- [ ] Confirmar dimensões reais do microswitch (KW11-3Z comprado) e do tubo da missão; ajustar parâmetros.
+- [ ] Validar malha/encaixe e depois fazer o filme da animação.
+
+## Licença
+
+Modelo e documentação sob a licença do repositório (MIT).
