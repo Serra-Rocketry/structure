@@ -107,7 +107,7 @@ Conferências por raio e distância sobre os STLs:
 
 ## Imagens
 
-Renders em z-buffer próprio (sem OpenGL; o tubo não aparece translúcido nestas vistas):
+Renders em z-buffer próprio (sem OpenGL). As vistas abaixo mostram as peças sem transparência; as vistas com o tubo transparente e a animação vêm em seguida.
 
 ![Estrutura interna](media/rbf-estrutura.png)
 ![Vista de topo da estrutura](media/rbf-vista-topo.png)
@@ -118,6 +118,16 @@ Renders em z-buffer próprio (sem OpenGL; o tubo não aparece translúcido nesta
 ![Switch em repouso na prateleira (vareta fora)](media/rbf-repouso.png)
 ![Bandeira RBF](media/rbf-bandeira.png)
 ![Tubo de referência com os furos](media/rbf-tubo.png)
+
+**Com o tubo transparente (alfa 0,22 no z-buffer):** tubo, estrutura, microswitch (corpo + alavanca), parafusos M3/M2, vareta inserida e bandeira:
+
+![Montado com o tubo transparente](media/rbf-tubo-montado.png)
+![Montado, vista de cima com o tubo transparente](media/rbf-tubo-topo.png)
+![Montado, vista lateral com o tubo transparente](media/rbf-tubo-lado.png)
+
+**Animação (7 s, 20 fps, corte em z = 0, vista de cima):** a vareta entra pela guia, empurra o rolete 1,2 mm (alavanca gira 3,5°) quando a ponta passa y = 15,4 mm e recua:
+
+[rbf-animacao.mp4](media/rbf-animacao.mp4)
 
 ## Observações de montagem
 
@@ -131,7 +141,7 @@ Renders em z-buffer próprio (sem OpenGL; o tubo não aparece translúcido nesta
 - [ ] Abrir no OpenSCAD e conferir visualmente montado/corte/explodido/animacao.
 - [ ] Confirmar dimensões reais do microswitch (KW11-3Z comprado) e do tubo da missão; ajustar parâmetros.
 - [x] Validar malha/encaixe (ver *Validação de malha e encaixe*).
-- [ ] Fazer o filme da animação.
+- [x] Animação da inserção e do acionamento (`media/rbf-animacao.mp4`).
 - [ ] Confirmar em bancada o acionamento com o switch real (curso, folga e retorno do rolete).
 
 ## Licença
