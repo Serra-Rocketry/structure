@@ -3,7 +3,7 @@
 [← Voltar ao índice](../../../README.md)
 
 Arquivo: `rbf.scad` (OpenSCAD paramétrico)
-Status: **rascunho inicial (v0.2)** — medidas parametrizadas, ainda sem validação de malha desta revisão.
+Status: **rascunho (v0.2)** — geometria validada por malha em 16/12/2026 (ver seção *Validação*); medidas de tubo e do microswitch ainda são hipóteses a confirmar com paquímetro.
 
 ## O que é
 
@@ -33,7 +33,7 @@ Nesta revisão (pedido do Angelo):
 Coordenadas: eixo do foguete em **Z**; a vareta corre ao longo de **Y**, com a linha da vareta a `d_secante = 38 mm` do eixo do tubo (parede interna em r = 50 mm → folga de ~11 mm entre a superfície da vareta e a parede mais próxima).
 
 - A corda cruza a parede nos dois lados: entrada em `y ≈ −32,5/−35,5 mm` (interno/externo) e saída simétrica em `y ≈ +32,5/+35,5 mm`; dois furos Ø2,8 coaxiais.
-- A guia interna vai de uma parede interna à outra (~65 mm); o furo Ø2,5 guia a vareta e tem uma janela lateral na altura do switch (`y_switch = 18 mm`, junto à saída).
+- A guia interna vai de uma parede interna à outra (~65 mm); o furo Ø2,5 guia a vareta e tem uma janela lateral na altura do switch (`y_switch = 18 mm`, junto à saída): 4,6 × 9,0 mm na parede (x 33,8–38,4; z ±2,2), alargada para o rolete em repouso.
 - O microswitch fica ao lado da guia no lado interno (-X), girado 90° em relação a Z: corpo ao longo de Y, alavanca pivotando em Z; o rolete invade parcialmente o furo da guia em repouso e é empurrado lateralmente ~1,2 mm quando a vareta passa, acionando o switch (e retorna ao retirar a vareta).
 - Os 2 parafusos M3 são radiais (normais à superfície), um em cada lado, deslocados 12° na circunferência em relação aos furos da vareta (`alpha_m3 = ±(43,05° + 12°)`).
 - Curso da vareta: de totalmente fora (`ponta = -40,5 mm`) até inserida com a ponta saindo 10 mm além do OD oposto (`ponta = +45,5 mm`).
@@ -77,6 +77,44 @@ Exemplo de exportação de peça:
 openscad -o estrutura_interna.stl -D 'modo="estrutura_interna"' rbf.scad
 ```
 
+
+## Validação de malha e encaixe (v0.2, 16/12/2026)
+
+Exportação dos STLs pelo OpenSCAD (CGAL, `--render=true`) e conferência com trimesh, por peça:
+
+| Peça | Volume | Faces | Watertight / componentes |
+|------|--------|-------|--------------------------|
+| `estrutura_interna` | 5,348 cm³ | 4 888 | sim / 1 |
+| `tubo` | 76,771 cm³ | 3 136 | sim / 1 |
+| `endstop` | 1,371 cm³ | 2 448 | sim / 1 |
+| `bandeira` | 1,592 cm³ | 1 204 | sim / 1 |
+| `vareta` (haste) | 0,627 cm³ | 572 | sim / 1 |
+
+> O modo `vareta` exporta a haste e a bandeira no mesmo STL (2 componentes; a bandeira tem 1,592 cm³ / 1 204 faces).
+
+Conferências por raio e distância sobre os STLs:
+
+- Furo da guia Ø2,5 livre de ponta a ponta (raio axial sem interseção); folga vareta↔estrutura = **0,250 mm**.
+- Janela lateral presente: em y=18, z=0 o raio em X só encontra a parede +X da guia (x 39,25 e 41,0); o controle em y=10 encontra as quatro faces da parede (x 35,0 / 36,75 / 39,25 / 41,0).
+- Furos M3 radiais (±55,05°) passam parede Ø3,4 e boss; M3×10 ocupa x 51,2→41,2 e a porca fica em 41,8–44,8. Controle a 61° bate na parede.
+- Furos piloto M2 na prateleira em (26,60; 3,50) e (26,60; 13,00), batendo com o passo de 9,5 mm do switch.
+- Furos da vareta Ø2,8 nas duas paredes do tubo; ponta inserida sai **10,0 mm** além do OD oposto (y 45,5 contra 35,5).
+- Envelope da estrutura: raio máximo **49,800 mm** (ID 50 − 0,2); nenhum vértice dentro do tubo.
+- Com a vareta inserida: 0 de 20 000 pontos amostrados do switch dentro da estrutura; distância mínima haste↔switch **0,012 mm** (tangência).
+- Com a vareta fora (switch em repouso): 0 de 20 000 pontos dentro da estrutura após a correção da janela.
+
+**Correção da janela (esta revisão):** com a janela original de 3,2 mm (x 33,8–37,0), o rolete em repouso (centro x 35,70, r 2,5, espessura 3) batia na parede da guia — 175 de 20 000 pontos do switch dentro da estrutura, na região x 37,0–38,2 / y 15,9–20,1 / z ±1,5, volume de sobreposição ≈ 2,4 mm³ (grade 0,1 mm). A janela foi alargada para 4,6 mm (x 33,8–38,4); a parede +X da guia permanece intacta (2,6 mm até x 41,0).
+
+## Imagens
+
+Renders em z-buffer próprio (sem OpenGL; o tubo não aparece translúcido nestas vistas):
+
+![Estrutura interna](media/rbf-estrutura.png)
+![Conjunto com a vareta inserida: estrutura, microswitch e vareta](media/rbf-conjunto.png)
+![Switch em repouso na prateleira (vareta fora)](media/rbf-repouso.png)
+![Bandeira RBF](media/rbf-bandeira.png)
+![Tubo de referência com os furos](media/rbf-tubo.png)
+
 ## Observações de montagem
 
 - A estrutura interna entra pela extremidade aberta do módulo do tubo antes de fechar; os furos radiais M3 da parede alinham com os bosses internos (ângulos `±55°` no plano z = 0).
@@ -88,7 +126,9 @@ openscad -o estrutura_interna.stl -D 'modo="estrutura_interna"' rbf.scad
 
 - [ ] Abrir no OpenSCAD e conferir visualmente montado/corte/explodido/animacao.
 - [ ] Confirmar dimensões reais do microswitch (KW11-3Z comprado) e do tubo da missão; ajustar parâmetros.
-- [ ] Validar malha/encaixe e depois fazer o filme da animação.
+- [x] Validar malha/encaixe (ver *Validação de malha e encaixe*).
+- [ ] Fazer o filme da animação.
+- [ ] Confirmar em bancada o acionamento com o switch real (curso, folga e retorno do rolete).
 
 ## Licença
 
