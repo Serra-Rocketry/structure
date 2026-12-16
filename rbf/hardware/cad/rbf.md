@@ -110,6 +110,8 @@ Conferências por raio e distância sobre os STLs:
 Renders em z-buffer próprio (sem OpenGL; o tubo não aparece translúcido nestas vistas):
 
 ![Estrutura interna](media/rbf-estrutura.png)
+![Vista de topo da estrutura](media/rbf-vista-topo.png)
+![Vista de baixo da estrutura](media/rbf-vista-baixo.png)
 ![Conjunto com a vareta inserida: estrutura, microswitch e vareta](media/rbf-conjunto.png)
 ![Switch em repouso na prateleira (vareta fora)](media/rbf-repouso.png)
 ![Bandeira RBF](media/rbf-bandeira.png)
