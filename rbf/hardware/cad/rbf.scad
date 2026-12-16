@@ -299,8 +299,10 @@ module estrutura_interna() {
             cylinder(d=guia_id, h=2*y_in_meia + 12, center=true);
 
         // JANELA LATERAL na guia para o rolete do switch (lado -X)
+        // 4,6 mm em X (33,8..38,4): o rolete em repouso (centro x 35,7, r 2,5)
+        // avança até x 38,2; com 3,2 de janela ele batia na parede da guia.
         translate([d_secante - 4.2, y_switch - 4.5, -2.2])
-            cube([3.2, 9.0, 4.4]);
+            cube([4.6, 9.0, 4.4]);
 
         // furos radiais M3 + bolsões hexagonais de porca nos bosses
         for (a = alpha_m3)
