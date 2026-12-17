@@ -27,7 +27,7 @@
 //
 // MODOS:
 //   montado | xray | corte | explodido | animacao | pecas
-//   estrutura_interna | tubo | vareta | bandeira | endstop
+//   estrutura_interna | tubo | vareta | bandeira | endstop | guia_externa
 // ============================================================================
 
 modo = "montado";        // ver lista acima
@@ -43,6 +43,14 @@ r_in  = tubo_id / 2;     // 50
 r_out = r_in + tubo_parede; // 52
 folga_tubo = 0.2;        // folga entre estrutura interna e o tubo [mm]
 r_int1 = r_in - folga_tubo; // raio externo máximo da estrutura interna
+
+// Guia externa de furacao (gabarito removivel, desliza no OD do tubo)
+g_altura     = 20;       // altura axial do anel, centrada em z=0 [mm]
+g_parede     = 4.5;      // espessura radial do anel sobre o OD do tubo [mm]
+g_folga      = 0.2;      // folga radial de deslizamento no tubo [mm]
+g_chanfro    = 1.0;      // chanfro externo das arestas [mm]
+g_chanfro_in = 0.8;      // chanfro interno [mm]
+g_marca_prof = 0.5;      // profundidade dos vincos de referencia [mm]
 
 // ---------- Vareta / bandeira RBF ----------
 d_secante      = 38;     // distância do eixo do tubo à linha da vareta (corda) [mm]
@@ -182,6 +190,54 @@ module tubo_foguete() {
     }
 }
 
+
+// ============================================================================
+// GEOMETRIA — GUIA EXTERNA DE FURACAO (gabarito removivel, fora do tubo)
+// ============================================================================
+// Anel que desliza no OD do tubo com os furos-guia coaxiais aos furos do
+// tubo: 2 radiais M3 (alpha_m3) e 2 Ø2,8 ao longo de Y em x=d_secante.
+// Centrado em z=0 (plano dos furos). Na duvida, conferir folga com o tubo
+// real: g_folga = 0,2 mm igual a folga da estrutura interna.
+module guia_externa() {
+    Rin  = r_out + g_folga;
+    Rout = r_out + g_parede;
+    H    = g_altura;
+
+    difference() {
+        // anel com chanfros externo e interno
+        rotate_extrude(convexity=10, $fn=180)
+            polygon([
+                [Rin + g_chanfro_in, -H/2],
+                [Rout - g_chanfro,  -H/2],
+                [Rout, -H/2 + g_chanfro],
+                [Rout,  H/2 - g_chanfro],
+                [Rout - g_chanfro,  H/2],
+                [Rin + g_chanfro_in, H/2],
+                [Rin,  H/2 - g_chanfro_in],
+                [Rin, -H/2 + g_chanfro_in]
+            ]);
+
+        // 2 furos-guia radiais M3
+        for (a = alpha_m3)
+            rotate([0,0,a])
+                translate([r_in - 2, 0, 0]) rotate([0,90,0])
+                    cylinder(d=m3_d, h=g_parede + 6);
+
+        // 2 furos-guia coaxiais da vareta (eixos Y, x=d_secante, z=0)
+        translate([d_secante, 0, 0]) rotate([90,0,0])
+            cylinder(d=furo_vareta_d, h=2*Rout + 10, center=true);
+
+        // vinco de orientacao em +X (apontar para o lado +X do tubo)
+        linear_extrude(height=H + 2, center=true)
+            polygon([[Rout + 0.2, -1.0], [Rout + 0.2, 1.0], [Rout - g_marca_prof, 0]]);
+
+        // vinco da linha de centro (plano z=0) na circunferencia externa
+        rotate_extrude(convexity=10)
+            translate([Rout - g_marca_prof, -0.5])
+                square([g_marca_prof + 0.2, 1.0]);
+    }
+}
+
 // ============================================================================
 // GEOMETRIA — MICROSWITCH KW11-3Z (local; alavanca articulada)
 // ============================================================================
@@ -299,8 +355,10 @@ module estrutura_interna() {
             cylinder(d=guia_id, h=2*y_in_meia + 12, center=true);
 
         // JANELA LATERAL na guia para o rolete do switch (lado -X)
+        // 4,6 mm em X (33,8..38,4): o rolete em repouso (centro x 35,7, r 2,5)
+        // avança até x 38,2; com 3,2 de janela ele batia na parede da guia.
         translate([d_secante - 4.2, y_switch - 4.5, -2.2])
-            cube([3.2, 9.0, 4.4]);
+            cube([4.6, 9.0, 4.4]);
 
         // furos radiais M3 + bolsões hexagonais de porca nos bosses
         for (a = alpha_m3)
@@ -474,6 +532,9 @@ else if (modo == "estrutura_interna") {
 }
 else if (modo == "tubo") {
     color("#9fd3e8", 0.35) tubo_foguete();
+}
+else if (modo == "guia_externa") {
+    color("#f29e4c") guia_externa();
 }
 else if (modo == "vareta") {
     vareta_geo(avanco_estatico);

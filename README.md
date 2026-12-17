@@ -20,6 +20,13 @@ Este repositório cobre a **estrutura primária** dos foguetes: corpo, aletas, c
 | Thonyan | LASC 2026 | 0.5 km - SRM | 0.5 km | | [→](./thonyan/) |
 | Helike | LASC 2026 | PocketQube/CanSat | — | | [→](./helike/) |
 
+## Módulos genéricos
+
+| Módulo | Documentação | Descrição |
+|--------|--------------|-----------|
+| Remove Before Flight (RBF) | [→](./rbf/hardware/cad/rbf.md) | Trava de segurança com vareta Ø2 × 200 mm, microswitch interno e guia externa de furação (v0.2) |
+| Acoplador | [→](./acoplador/) | Acoplador entre estágios |
+
 ## Estrutura do Projeto
 
 ```
@@ -27,6 +34,8 @@ structure/
 ├── dedalo/          → Missão Dédalo (LASC 2026, 1 km SRM)
 ├── thonyan/         → Missão Thonyan (LASC 2026, 0.5 km SRM)
 ├── helike/          → Missão Helike (LASC 2026, CanSat)
+├── acoplador/       → Módulo acoplador
+└── rbf/             → Módulo Remove Before Flight (RBF)
 ```
 
 Cada missão contém:
