@@ -5,6 +5,12 @@ Status: **v0.13 — rosca dupla sem miolo**: duas espigas rosqueadas de 60 mm co
 
 ![Prancha do estado atual (v0.13)](media/acoplador-v13-estado-atual.png)
 
+## Nomes das partes
+
+![Nomes das partes — v0.13](media/acoplador-v13-nomes.png)
+
+Legenda usada na conversa: **macho duplo**, **espiga rosqueada**, **chanfro de guia**, **cabeça allen**, **tirante M3×115**, **porca**, **fêmea**, **furo central**, **lábio central 0,4 mm**, **lábio da fêmea 0,4 mm**, **rosca engatada**, **boss Ø16**, **filete R3**, **furo do tirante Ø3,4**.
+
 ## O que é (v0.13)
 
 O acoplador é um conjunto de **três peças por junta**:

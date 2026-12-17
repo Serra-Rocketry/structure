@@ -12,6 +12,7 @@ e este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Acoplador de módulos **v0.13** em `acoplador/hardware/cad/acoplador-modulos.scad`: **rosca dupla sem miolo** — macho com duas espigas rosqueadas de 60 mm frente a frente (rosca para cima e para baixo) unidas por um **lábio central de 0,4 mm** (total 120,4 mm) + **duas fêmeas** por junta (uma colada em cada tubo, fêmea com furo Ø90 e lábio de boca 0,4 mm). Os 3 tirantes M3 + bosses Ø16/filete R3 atravessam o macho **de ponta a ponta** (haste M3×115).
 - Chanfro de guia 45° nas duas pontas das espigas.
 - Renders v0.13 em `acoplador/hardware/cad/media/` (prancha do estado atual, corte do conjunto montado, explodido, detalhe do lábio central, fatia do boss, macho, fêmea e corte da fêmea).
+- Prancha de nomenclatura `acoplador-v13-nomes.png` (setas): corte montado, detalhe da junta e planta do boss — nomes usados na conversa.
 - Documentação v0.13: o que mudou e por quê, retiradas registradas, explicação dos tirantes de ponta a ponta para impressão 3D e estado das issues #10/#11.
 
 ### Validado
