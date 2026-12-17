@@ -1,10 +1,12 @@
 // ============================================================================
-// Acoplador de módulos — estrutura genérica Serra Rocketry (v0.11 — filete côncavo na base do boss)
+// Acoplador de módulos — estrutura genérica Serra Rocketry (v0.12 — rosca dupla: miolo com tirantes + fêmea nos dois tubos)
 //
-// Dois anéis que se acoplam:
-//   - MACHO: espiga longa com rosca externa, entra quase no comprimento todo
-//            da fêmea
-//   - FÊMEA: boca com rosca interna que recebe a espiga
+// Três peças que se acoplam (v0.12):
+//   - MACHO DUPLO: miolo central (60 mm) com 3 tirantes M3 + uma espiga
+//                  rosqueada de 60 mm para CADA lado (rosca para cima e para
+//                  baixo); rosqueia nas duas fêmeas, não é colado em tubo
+//   - FÊMEA (x2): anel de 64 mm colado dentro de cada tubo, boca com rosca
+//                 interna — uma fêmea na ponta de cada módulo
 //
 // ⚠️ VALORES CHUTADOS — ajustar com as medidas reais.
 // Falta: furos p/ inserts de latão (#10) e reforço da região fina (#11).
@@ -78,6 +80,17 @@
 //     internamente ao círculo do furo, preenchendo o canto côncavo da costura
 //     (2 gussets por boss). Módulo boss_extrudado(); não toca a raiz da rosca
 //     nem o furo do tirante.
+//   - v0.12: ROSCA DUPLA (Angelo). O corpo liso do macho que era colado dentro
+//     do tubo A virou o MIOLO central entre DUAS espigas rosqueadas (60 mm
+//     cada): rosca para cima e para baixo. Cada tubo recebe uma FÊMEA (a fêmea
+//     ocupa menos espaço que o corpo do macho: o furo livre das espigas sobe
+//     de Ø56 para Ø80; a fêmea tem furo Ø90). O miolo (60 mm) mantém os 3
+//     tirantes M3 + bosses Ø16 com filete R3 (v0.11) — os tirantes ficam SÓ
+//     no miolo; as espigas ficam sem boss (furo livre Ø80). Motivo (impressão
+//     3D): os parafusos internos comprimem as camadas do miolo contra a
+//     delaminação e permitem imprimir o macho em pé (posição mais fácil),
+//     em vez de deitar a peça. O macho não é mais colado em tubo: rosqueia
+//     nas duas fêmeas.
 // ============================================================================
 
 // ---------- CONFIG (editar aqui) ----------
@@ -86,15 +99,16 @@ tipo_encaixe = "rosca"; // opção de acoplamento: "rosca" (implementado) | "bai
 od_peca      = 99.6; // OD do acoplador [mm] — hipótese: entra no tubo (ID do tubo = 100, folga p/ cola)
 furo_interno = 80;   // furo interno contínuo [mm] — passagem; v0.6: 84→80 p/ dar parede
                      // (9.8mm) pros tirantes M3 e reforçar a rosca (raiz Ø89 → parede 4.5mm)
-comp_macho   = 60;   // corpo do macho (região que fica colada no tubo A) [mm]
-comp_femea   = 64;   // corpo da fêmea (região que fica colada no tubo B) [mm] — 60 recesso + 4 parede
+comp_miolo   = 60;   // miolo central do macho (antes corpo colado no tubo A) [mm]
+comp_femea   = 64;   // corpo da fêmea (região que fica colada no tubo) [mm] — 60 recesso + 4 parede
 
-// ---------- Lábio de batente de colagem (v0.7) ----------
+// ---------- Lábio de batente de colagem (v0.7; v0.12 nos dois lados) ----------
 // Anel fino na boca de cada peça: na hora de colar, o tubo encosta no lábio
 // e NÃO deixa a peça entrar demais (profundidade de colagem definida).
-// Posição (confirmada c/ Angelo): MACHO — borda superior do corpo, no ombro
-// (o tubo A termina aí); FÊMEA — boca do recesso, face z=0 (o tubo B termina).
-// OD vai até perto do OD do tubo → fica flush por fora, invisível.
+// Posição (v0.12): MACHO — nas DUAS faces do miolo (z_miolo0 e z_miolo1), no
+// ombro de cada espiga; FÊMEA — boca do recesso, face z=0. Em cada junta o
+// lábio da fêmea (1 mm) encosta no lábio do macho (1 mm) e forma o colar de
+// 2 mm com o OD do tubo. OD vai até perto do OD do tubo → flush por fora.
 // labio_esp é o "bem fino" (0.4 possível); Angelo: default 1.
 labio_on      = true;   // false p/ voltar ao v0.6 (sem lábio)
 labio_esp     = 1.0;    // espessura AXIAL do anel [mm] (0.4 = 1 parede, frágil)
@@ -145,7 +159,10 @@ boss_fil    = 3.0;   // filete côncavo na BASE do boss (onde ele encontra a
 //       hélice 5.8° (visível); engate 2 × 30 = 60 mm; prof do filete 2.5.
 passo_rosca  = 30;    // passo [mm] — grosso, ângulo de hélice visível
 voltas_rosca = 2;     // voltas da rosca (inteiro!) — 2 × 30 = 60 mm
-espiga_comp  = voltas_rosca * passo_rosca;  // comprimento rosqueado [mm]
+espiga_comp  = voltas_rosca * passo_rosca;  // comprimento rosqueado de CADA ponta [mm]
+z_miolo0     = espiga_comp;                  // começo do miolo (= base da espiga de baixo)
+z_miolo1     = espiga_comp + comp_miolo;     // fim do miolo (= base da espiga de cima)
+alt_macho    = 2 * espiga_comp + comp_miolo; // comprimento total do macho duplo (180)
 rosca_od     = 94;    // diâmetro de crista da rosca macho [mm]
 rosca_prof   = 2.5;   // profundidade radial do filete [mm]
 rosca_id     = rosca_od - 2 * rosca_prof;  // diâmetro de raiz (derivado) [mm]
@@ -191,7 +208,7 @@ chanfro_rosca = 2.0;   // chanfro 45° [mm]: topo da rosca do macho (aresta
 
 // Visualização
 exploded      = true;  // true: peças separadas no eixo Z
-sep           = 160;   // distância de separação [mm] — > altura do macho (132)
+sep           = 100;   // distância de separação [mm] (2 fêmeas + macho de 180)
 somente_macho = false; // DEBUG: true exporta só o macho (isolar problema de malha)
 
 $fn_res = 96;  // resolução das superfícies curvas
@@ -376,104 +393,115 @@ module boss_extrudado(h) {
     }
 }
 
-module macho() {
-    difference() {
-        union() {
-            // corpo (cola no tubo A)
-            anel(od_peca, furo_interno, comp_macho);
-
-            // Lábio de batente: engrossa a borda superior do corpo no ombro
-            // (z = comp_macho-labio_esp .. comp_macho). O tubo A encosta aqui
-            // e trava a profundidade de colagem; anel fica flush com o tubo.
-            if (labio_on)
-                translate([0, 0, comp_macho - labio_esp])
-                    anel(labio_od, od_peca - 0.4, labio_esp);
-
-            // 3 bosses no CORPO (parede interna, a 120°) — engrossam p/ dentro
-            // e dão material ao redor do furo do tirante na região colada.
-            // v0.11: filete côncavo na base onde o boss encontra o furo.
-            for (i = [0:parafuso_n - 1]) {
-                ang = i * 360 / parafuso_n;
-                rotate([0, 0, ang])
-                    boss_extrudado(comp_macho);
-            }
-
-            if (tipo_encaixe == "rosca") {
-                // Espiga rosqueada (cilindro cheio com ranhura) menos o furo interno.
-                // Overlap de 0.01 p/ não deixar face coplanar com o topo do corpo.
-                translate([0, 0, comp_macho - 0.01])
-                    difference() {
-                        cilindro_roscado(rosca_od / 2, rosca_id / 2,
-                                         espiga_comp, passo_rosca, larg_groove);
-                        translate([0, 0, -0.1])
-                            cylinder(d = furo_interno, h = espiga_comp + 0.3, $fn = $fn_res);
-                    }
-
-                // Bosses na ESPIGA: continuação dos bosses do corpo até o topo
-                // da rosca (costuram as camadas da espiga). Mesmo Ø do corpo
-                // (v0.10); v0.11: filete côncavo na base.
-                for (i = [0:parafuso_n - 1]) {
-                    ang = i * 360 / parafuso_n;
-                    rotate([0, 0, ang])
-                        translate([0, 0, comp_macho - 0.01])
-                            boss_extrudado(espiga_comp + 0.01);
-                }
-            }
-            // TODO(baioneta): if (tipo_encaixe == "baioneta") { macho_baioneta(); }
-        }
-
-        // Furos dos tirantes atravessam corpo + espiga (até margem_topo do topo)
-        tirantes_macho();
-
-        // Chanfro de guia no topo da rosca (ponta da espiga)
-        if (chanfro_on)
-            chanfro_topo_espiga();
-    }
-}
-
-// Tirantes anti-delaminação do macho: 3 parafusos longitudinais (M3/M4/M5,
-// ver parafuso_m) que atravessam corpo + espiga no centro de cada boss
-// (costuram as camadas FDM do corpo E da espiga — elo fraco em Z). CABEÇA
-// allen embutida no TOPO da espiga, margem_topo abaixo da face (a fêmea
-// rosqueia por fora e não toca; aperto com a fêmea desrosqueada); PORCA
-// travada em bolsão hexagonal embutido na coroa inferior (margem_fundo).
-// Parafuso de rosca total longo (barra roscada + porca ou DIN912 rosca
-// total), broca pf_furo.
-module tirantes_macho() {
-    topo_furo = comp_macho + espiga_comp - margem_topo;  // onde a haste termina
-    for (i = [0:parafuso_n - 1]) {
-        ang = i * 360 / parafuso_n;
-        translate([tirante_r * cos(ang), tirante_r * sin(ang), 0]) {
-            // furo longitudinal passante (corpo + espiga), para antes do topo
-            cylinder(d = pf_furo, h = topo_furo + 0.2, $fn = 32);
-            // rebaixo da CABEÇA allen no topo da espiga (embutida margem_topo)
-            translate([0, 0, topo_furo - pf_cabeca_h])
-                cylinder(d = pf_cabeca_d + 0.6,
-                         h = pf_cabeca_h + margem_topo + 0.2, $fn = 32);
-            // bolsão HEXAGONAL da porca (coroa inferior; across flats pf_porca_s)
-            // abre na face (z=0) p/ inserir a porca; fundo em pf_porca_h+margem_fundo
-            // → porca aperta contra o fundo e fica embutida (não aparece na face)
-            translate([0, 0, -0.05])
-                cylinder(d = (pf_porca_s + 0.4) / cos(30),
-                         h = pf_porca_h + margem_fundo + 0.1, $fn = 6);
-        }
-    }
-}
-
-// Chanfro de guia 45° no TOPO da rosca do macho (ponta da espiga) — remove a
-// aresta externa da ponta num cone de chanfro_rosca mm: a crista chega
-// afunilada na entrada da fêmea, facilitando o encontro/inserção.
-// Cutter = cilindro externo (R+ε) MENOS cone (R na base → R−s no topo) →
-// sobra a cunha anelar 45° que é subtraída da ponta.
-module chanfro_topo_espiga() {
+// ---------------------------------------------------------------------------
+// ESPIGA ROSQUEADA (uma ponta do macho) — módulo local, z 0..espiga_comp:
+// base em z=0 (twist 0) → ponta em z=espiga_comp (twist 360*voltas).
+// A ponta recebe o chanfro de guia 45° (chanfro_rosca). O furo central Ø80
+// atravessa a espiga (SEM bosses: a passagem livre fica Ø80).
+// A espiga de BAIXO é este mesmo módulo girado 180° em X (a fêmea
+// correspondente também é virada, então o encaixe continua casando).
+// ---------------------------------------------------------------------------
+module chanfro_ponta_espiga() {
     s      = chanfro_rosca;
-    R      = rosca_od / 2;                // crista da rosca macho
-    z_topo = comp_macho + espiga_comp;    // topo da espiga (120)
+    R      = rosca_od / 2;               // crista da rosca macho
+    z_topo = espiga_comp;                // ponta da espiga (local)
     translate([0, 0, z_topo - s])
         difference() {
             cylinder(d = 2 * R + 0.2, h = s + 0.2, $fn = $fn_res);
             cylinder(d1 = 2 * R, d2 = 2 * (R - s), h = s, $fn = $fn_res);
         }
+}
+
+module espiga_roscada() {
+    difference() {
+        difference() {
+            cilindro_roscado(rosca_od / 2, rosca_id / 2,
+                             espiga_comp, passo_rosca, larg_groove);
+            translate([0, 0, -0.1])
+                cylinder(d = furo_interno, h = espiga_comp + 0.3, $fn = $fn_res);
+        }
+        if (chanfro_on)
+            chanfro_ponta_espiga();
+    }
+}
+
+// ---------------------------------------------------------------------------
+// MACHO DUPLO (v0.12): espiga rosqueada para baixo + MIOLO (com os 3 tirantes
+// e bosses) + espiga rosqueada para cima. O miolo tem um lábio de batente em
+// cada face, que encosta no lábio da fêmea — colar de 2 mm com o OD do tubo
+// nas duas pontas.
+// ---------------------------------------------------------------------------
+module macho() {
+    difference() {
+        union() {
+            // miolo central
+            translate([0, 0, z_miolo0])
+                anel(od_peca, furo_interno, comp_miolo);
+
+            // lábios de batente nas duas faces do miolo
+            if (labio_on) {
+                translate([0, 0, z_miolo0])
+                    anel(labio_od, od_peca - 0.4, labio_esp);
+                translate([0, 0, z_miolo1 - labio_esp])
+                    anel(labio_od, od_peca - 0.4, labio_esp);
+            }
+
+            // 3 bosses no MIOLO (120°), com o filete côncavo na base (v0.10/v0.11).
+            // Existem SÓ no miolo: as espigas ficam com o furo livre Ø80.
+            for (i = [0:parafuso_n - 1]) {
+                ang = i * 360 / parafuso_n;
+                rotate([0, 0, ang])
+                    translate([0, 0, z_miolo0])
+                        boss_extrudado(comp_miolo);
+            }
+
+            if (tipo_encaixe == "rosca") {
+                // espiga de cima: base em z_miolo1, ponta em z_miolo1+espiga_comp
+                translate([0, 0, z_miolo1 - 0.01])
+                    espiga_roscada();
+                // espiga de baixo: mesma peça girada 180° em X (base em z_miolo0,
+                // ponta em z=0); o twist gira junto → casa com a fêmea virada.
+                translate([0, 0, z_miolo0 + 0.01])
+                    rotate([180, 0, 0])
+                        espiga_roscada();
+            }
+            // TODO(baioneta): if (tipo_encaixe == "baioneta") { macho_baioneta(); }
+        }
+
+        // Tirantes SÓ no miolo (ver módulo tirantes_macho)
+        tirantes_macho();
+    }
+}
+
+// Tirantes anti-delaminação do MIOLO (v0.12): 3 parafusos longitudinais
+// (M3/M4/M5, ver parafuso_m) que atravessam o miolo inteiro (60 mm) no centro
+// de cada boss. Motivo (impressão 3D): as camadas FDM empilhadas em Z são o
+// elo fraco; os tirantes comprimem as camadas do miolo contra a delaminação e
+// permitem imprimir o macho em pé (eixo Z = eixo das roscas), a posição mais
+// fácil — em vez de deitar a peça. CABEÇA allen embutida na face de cima do
+// miolo (margem_topo abaixo da face; acesso pelo furo Ø80 da espiga de cima
+// com a fêmea desrosqueada); PORCA travada em bolsão hexagonal embutido na
+// face de baixo (margem_fundo; acesso pelo furo da espiga de baixo).
+// Parafuso de rosca total (barra roscada + porca ou DIN912 rosca total),
+// broca pf_furo.
+module tirantes_macho() {
+    topo_furo = z_miolo1 - margem_topo;   // onde a haste termina (z=118)
+    for (i = [0:parafuso_n - 1]) {
+        ang = i * 360 / parafuso_n;
+        translate([tirante_r * cos(ang), tirante_r * sin(ang), 0]) {
+            // furo longitudinal no miolo (z_miolo0..topo_furo)
+            translate([0, 0, z_miolo0])
+                cylinder(d = pf_furo, h = topo_furo - z_miolo0 + 0.2, $fn = 32);
+            // rebaixo da CABEÇA allen na face de cima do miolo
+            translate([0, 0, topo_furo - pf_cabeca_h])
+                cylinder(d = pf_cabeca_d + 0.6,
+                         h = pf_cabeca_h + margem_topo + 0.2, $fn = 32);
+            // bolsão HEXAGONAL da porca na face de baixo do miolo
+            translate([0, 0, z_miolo0 - 0.05])
+                cylinder(d = (pf_porca_s + 0.4) / cos(30),
+                         h = pf_porca_h + margem_fundo + 0.1, $fn = 6);
+        }
+    }
 }
 
 // Chanfro de guia 45° na BOCA do recesso da fêmea (z=0, aresta INTERNA) —
@@ -526,38 +554,39 @@ module femea() {
 
 // Parafusos de tirante representados (só visualização — hardware real)
 module parafusos_tirante() {
-    topo_furo  = comp_macho + espiga_comp - margem_topo;  // topo da haste
-    z_base_has = topo_furo - pf_cabeca_h;                 // base da cabeça
+    topo_furo  = z_miolo1 - margem_topo;   // topo da haste (z=118)
+    z_base_has = topo_furo - pf_cabeca_h;  // base da cabeça (z=115)
     for (i = [0:parafuso_n - 1]) {
         ang = i * 360 / parafuso_n;
         translate([tirante_r * cos(ang), tirante_r * sin(ang), 0]) {
-            // haste: da coroa inferior (z=0) até a base da cabeça (z≈115)
-            cylinder(d = pf_furo - 0.4, h = z_base_has + 0.05, $fn = 24);
-            // cabeça allen embutida no topo (margem_topo abaixo da face z=120)
+            // haste: da face de baixo do miolo (z=60) à base da cabeça (z=115)
+            translate([0, 0, z_miolo0])
+                cylinder(d = pf_furo - 0.4, h = z_base_has - z_miolo0 + 0.05, $fn = 24);
+            // cabeça allen embutida na face de cima do miolo
             translate([0, 0, z_base_has])
                 cylinder(d = pf_cabeca_d, h = pf_cabeca_h, $fn = 24);
-            // porca no bolsão hexagonal da coroa inferior (embutida 1mm)
-            translate([0, 0, margem_fundo])
+            // porca no bolsão hexagonal da face de baixo (margem_fundo acima)
+            translate([0, 0, z_miolo0 + margem_fundo])
                 cylinder(d = pf_porca_s, h = pf_porca_h, $fn = 6);
         }
     }
 }
 
 // ---------- Montagem ----------
-// Cores: macho sólido laranja; fêmea azul TRANSLÚCIDA (ver recesso interno)
-// Parafusos cinza = tirantes M3 (hardware real, p/ visualizar posição)
-// Montado: a fêmea rosqueia até o fim da rosca; a face dela encosta no ombro
-// do macho (z=comp_macho). O furo central Ø80 é contínuo nas duas peças —
-// é por ele que a chave allen longa desce p/ apertar os tirantes do macho.
-alt_macho  = comp_macho + espiga_comp;  // 60+60 = 120
+// v0.12: o macho duplo rosqueia em DUAS fêmeas — uma em cada tubo que se une.
+// A fêmea de cima entra pela boca (face em z=z_miolo1, corpo para cima); a de
+// baixo é a mesma peça girada 180° em X (face em z=z_miolo0, corpo para baixo).
+// Cores: macho sólido laranja; fêmeas azul TRANSLÚCIDA; parafusos cinza.
 if (somente_macho) {
     color("darkorange", 1.0) macho();
 } else if (exploded) {
     color("darkorange", 1.0)  macho();
-    color("deepskyblue", 0.45) translate([0, 0, alt_macho + sep]) femea();
+    color("deepskyblue", 0.45) translate([0, 0, z_miolo1 + sep]) femea();
+    color("deepskyblue", 0.45) translate([0, 0, z_miolo0 - sep]) rotate([180, 0, 0]) femea();
     color("silver", 0.9) parafusos_tirante();
 } else {
     color("darkorange", 1.0)  macho();
-    color("deepskyblue", 0.45) translate([0, 0, comp_macho]) femea();
+    color("deepskyblue", 0.45) translate([0, 0, z_miolo1]) femea();
+    color("deepskyblue", 0.45) translate([0, 0, z_miolo0]) rotate([180, 0, 0]) femea();
     color("silver", 0.9) parafusos_tirante();
 }

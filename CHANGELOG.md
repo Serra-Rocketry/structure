@@ -5,6 +5,21 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-12-17
+
+### Adicionado
+
+- Acoplador de módulos **v0.12** em `acoplador/hardware/cad/acoplador-modulos.scad`: **rosca dupla** — macho duplo (miolo central de 60 mm com 3 tirantes M3/bosses Ø16 e filete R3, entre duas espigas rosqueadas de 60 mm, uma para cima e uma para baixo) + **duas fêmeas** por junta (uma colada em cada tubo; furo livre Ø90; espigas sem boss com furo livre Ø80).
+- Lábio de batente nas duas faces do miolo; chanfro de guia 45° nas duas pontas das espigas.
+- Renders v0.12 em `acoplador/hardware/cad/media/` (prancha do estado atual, corte do conjunto montado, explodido, detalhe do miolo, fatia do miolo, macho, fêmea e corte da fêmea).
+- Documentação v0.12: o que mudou e por quê (fêmea ocupa menos espaço), explicação dos tirantes no miolo para impressão 3D e estado das issues #10/#11.
+
+### Validado
+
+- Macho duplo: watertight, 1 corpo, 376,58 cm³ (42 080 faces, ≈103,6 × 103,6 × 180 mm). Fêmea: 75,00 cm³ (20 296 faces, 103,6 × 103,6 × 64 mm); conjunto macho + 2 fêmeas = 526,6 cm³ (ABS 548 g).
+- Montado: zero penetração nos dois pares; folga mínima na zona rosqueada 0,077 mm (nominal 0,20 mm; limitada pela malha facetada, igual à v0.11). Furo livre Ø80 nas espigas e Ø56 no miolo (altura dos bosses); fêmea Ø90.
+- Comprimento do tirante M3: 54–55 mm (M3×55).
+
 ## [0.2.0] - 2026-12-16
 
 ### Adicionado
