@@ -1,7 +1,9 @@
 # Acoplador de módulos — estrutura genérica Serra Rocketry (v0.15)
 
 Arquivo: `acoplador-modulos.scad` (OpenSCAD paramétrico)
-Status: **v0.15 — trava de rosca + guia externa de furação**: rosca dupla sem miolo (v0.13) + 1 parafuso M3 radial por fêmea (2 por junta, lados opostos) que entra pelo tubo → furo passante na fêmea → heatinsert M3 no macho; no lábio exposto da fêmea, 2 rasgos finos de 1 mm alinham a **guia externa** (novo módulo `guia_furacao()`) que fura o tubo depois da colagem. Malha e encaixe validados; faltam impressão e ensaio.
+Status: **v0.15 — trava de rosca + guia externa de furação**: rosca dupla sem miolo (v0.13) + 1 parafuso M3 radial por fêmea (2 por junta, lados opostos) que entra pelo tubo → furo passante na fêmea → heatinsert M3 no macho; no lábio exposto da fêmea, 2 rasgos finos de 1 mm alinham a **guia externa** (novo módulo `guia_furacao()`) que fura o tubo depois da colagem. **⚠️ NÃO TESTADO EM IMPRESSÃO/BANCADA:** a validação é só de malha/STL; falta imprimir, testar encaixe, furação, insert e aperto.
+
+> ⚠️ **NÃO TESTADO:** a validação abaixo é apenas geométrica (STL/trimesh: watertight, encaixe e alinhamento). Ainda **não foi impresso nem testado na bancada** — encaixe no tubo real, dentes nos rasgos, furação do tubo, instalação do heatinsert e aperto do parafuso seguem pendentes.
 
 ![Seção x=0 — trava de rosca (v0.14)](media/acoplador-v14-secao-trava.png)
 

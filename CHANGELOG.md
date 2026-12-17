@@ -7,6 +7,10 @@ e este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [0.5.0] - 2026-12-17
 
+### ⚠️ Não testado em impressão/bancada
+
+- A v0.15 (trava de rosca + guia de furação) foi validada **somente em malha/STL** (watertight, encaixe geométrico e alinhamento). **Não foi impressa nem testada na bancada**: encaixe no tubo real, dentes nos rasgos, furação do tubo, instalação do heatinsert e aperto do parafuso continuam pendentes.
+
 ### Adicionado
 
 - Acoplador de módulos **v0.15**: módulo **`guia_furacao()`** (ferramenta de bancada, não voa) — guia externa de furação do tubo depois de colada a fêmea. Anel ID 104,4 / OD 118 × 24 mm, flange de encosto ID 101 (z = −2..0) apoiando na face do lábio, 2 dentes de 0,8 × 0,9 × 0,35 mm nos rasgos da fêmea (90° e 180°) e furo-guia Ø3,4 radial em z = 15 / 90° (14,6 mm da face do tubo), parede 6,8 mm. Imprime em pé, sem suporte.
