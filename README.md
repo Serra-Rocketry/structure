@@ -25,7 +25,7 @@ Este repositório cobre a **estrutura primária** dos foguetes: corpo, aletas, c
 | Módulo | Documentação | Descrição |
 |--------|--------------|-----------|
 | Remove Before Flight (RBF) | [→](./rbf/hardware/cad/rbf.md) | Trava de segurança com vareta Ø2 × 200 mm, microswitch interno e guia externa de furação (v0.2) |
-| Acoplador | [→](./acoplador/) | Acoplador entre estágios |
+| Acoplador | [→](./acoplador/hardware/cad/acoplador-modulos.md) | Acoplador entre módulos com rosca dupla sem miolo — macho duplo (tirantes de ponta a ponta) + fêmea em cada tubo (v0.13) |
 
 ## Estrutura do Projeto
 

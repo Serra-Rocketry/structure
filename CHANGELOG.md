@@ -5,6 +5,22 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-12-17
+
+### Adicionado
+
+- Acoplador de módulos **v0.13** em `acoplador/hardware/cad/acoplador-modulos.scad`: **rosca dupla sem miolo** — macho com duas espigas rosqueadas de 60 mm frente a frente (rosca para cima e para baixo) unidas por um **lábio central de 0,4 mm** (total 120,4 mm) + **duas fêmeas** por junta (uma colada em cada tubo, fêmea com furo Ø90 e lábio de boca 0,4 mm). Os 3 tirantes M3 + bosses Ø16/filete R3 atravessam o macho **de ponta a ponta** (haste M3×115).
+- Chanfro de guia 45° nas duas pontas das espigas.
+- Renders v0.13 em `acoplador/hardware/cad/media/` (prancha do estado atual, corte do conjunto montado, explodido, detalhe do lábio central, fatia do boss, macho, fêmea e corte da fêmea).
+- Documentação v0.13: o que mudou e por quê, retiradas registradas, explicação dos tirantes de ponta a ponta para impressão 3D e estado das issues #10/#11.
+
+### Validado
+
+- Macho duplo: watertight, 1 corpo, 239,48 cm³ (43 088 faces, 103,6 × 103,6 × 120,4 mm). Fêmea: 74,62 cm³ (20 296 faces, 103,6 × 103,6 × 64 mm); conjunto macho + 2 fêmeas = 388,7 cm³ (ABS 404 g: macho 249 + 2×78).
+- Montado: zero penetração nos dois pares; folga mínima na zona rosqueada 0,077 mm (nominal 0,20 mm; limitada pela malha facetada, igual à v0.11). Furo montado Ø56 na altura dos 3 bosses (eles correm o macho inteiro); fêmea Ø90.
+- Comprimento do tirante M3: 114,4–115,4 mm (M3×115). Lábio central Ø103,6 × 0,4 mm; lábios das fêmeas 0,4 mm; tubos afastados 1,2 mm.
+- Retiradas da v0.12: miolo de 60 mm, lábios de 1 mm, bosses/tirantes só no miolo, `fn_rosca`.
+
 ## [0.2.0] - 2026-12-16
 
 ### Adicionado
