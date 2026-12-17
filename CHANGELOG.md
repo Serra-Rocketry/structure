@@ -5,6 +5,20 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] - 2026-12-17
+
+### Adicionado
+
+- Acoplador de módulos **v0.14** em `acoplador/hardware/cad/acoplador-modulos.scad`: **trava de rosca radial** — 1 parafuso M3×10 por fêmea (2 por junta, em lados opostos) para a rosca não girar. No macho, cada espiga tem furo radial Ø4,0 × 6,0 mm para **heatinsert M3** (a z = 15 mm da base/90°, centro da crista) com reforço local Ø10 atrás do insert; na fêmea, furo passante Ø3,4 na mesma altura/azimute. No lábio exposto da fêmea (OD 103,6 × 0,4 mm), **2 rasgos de 1,0 × 1,0 × 0,4 mm** (90° e 180°) para alinhar a guia externa que fura o tubo depois de colada a fêmea; o eixo do furo fica a 14,6 mm da face do tubo.
+- Renders v0.14: seção x = 0 da trava (`acoplador-v14-secao-trava.png`), detalhe da trava superior (`acoplador-v14-detalhe-trava.png`) e vista da boca da fêmea com os 2 rasgos (`acoplador-v14-femea-boca.png`).
+- Documentação v0.14: pedido do Angelo, geometria, hipóteses (insert M3 OD 4,6×5,7 e parafuso M3×10), medições e pendências (guia de furação, ensaio).
+
+### Validado
+
+- Macho: watertight, 1 corpo, **239,945 cm³** / 44 104 faces; fêmea: watertight, 1 corpo, **74,593 cm³** / 20 624 faces.
+- Montado: zero penetração (signed max 7,3×10⁻¹⁵; n > 1e-6 = 0); folga mínima da rosca **0,079–0,098 mm** (mediana ≈ 0,49) — inalterada da v0.13.
+- Furo alinhado: raio em z = 15 (azimute 90°) livre na fêmea de r 49,8 a 45,0 e no macho de r 47,0 a 41,0 (fundo do insert), com reforço até r 36,0; furo livre mínimo do conjunto continua Ø56.
+
 ## [0.3.0] - 2026-12-17
 
 ### Adicionado

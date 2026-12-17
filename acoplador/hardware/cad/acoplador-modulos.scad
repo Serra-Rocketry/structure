@@ -1,17 +1,21 @@
 // ============================================================================
-// Acoplador de módulos — estrutura genérica Serra Rocketry (v0.13 — rosca dupla sem miolo: tirantes de ponta a ponta + lábio central 0,4)
+// Acoplador de módulos — estrutura genérica Serra Rocketry (v0.14 — trava de rosca radial: insert no macho, furo na fêmea, rasgos de guia no lábio)
 //
-// Três peças que se acoplam (v0.13):
+// Três peças que se acoplam (v0.14):
 //   - MACHO DUPLO: duas espigas rosqueadas de 60 mm frente a frente (rosca
 //                  para cima e para baixo) unidas por um LÁBIO CENTRAL de
 //                  0,4 mm; os 3 tirantes M3 + bosses Ø16 correm o macho
 //                  INTEIRO, de ponta a ponta. Rosqueia em duas fêmeas, não é
-//                  colado em tubo
+//                  colado em tubo. Cada espiga tem um furo radial Ø4,0×6,0
+//                  para heatinsert M3 (atrás, um reforço Ø10 no furo Ø80).
 //   - FÊMEA (x2): anel de 64 mm colado dentro de cada tubo, com lábio de
-//                 0,4 mm na boca — uma fêmea na ponta de cada módulo
+//                  0,4 mm na boca — uma fêmea na ponta de cada módulo.
+//                  Cada fêmea tem um furo radial passante Ø3,4 (trava) e
+//                  2 rasgos finos de 1 mm no lábio exposto (guia de furação).
 //
 // ⚠️ VALORES CHUTADOS — ajustar com as medidas reais.
-// Falta: furos p/ inserts de latão (#10) e reforço da região fina (#11).
+// Falta: #10 (inserts de latão em geral) e reforço da região fina (#11);
+// o insert/parafuso da trava (M3×10) é hipótese a confirmar com a equipe.
 //
 // HISTÓRICO de decisão técnica (2026-09-06):
 //   - v0.1 usava threads.scad da equipe (altimeter-egg, Ryan Colyer CC0).
@@ -98,6 +102,17 @@
 //     nas espigas, o furo livre montado volta a Ø56 (a fêmea sozinha é Ø90).
 //     Montado: tubos afastados ~1,2 mm (lábio fêmea 0,4 + lábio central 0,4
 //     + lábio fêmea 0,4).
+//   - v0.14: TRAVA DE ROSCA RADIAL (Angelo). Depois de rosquear, o macho e a
+//     fêmea não podem girar: um parafuso M3 radial por fêmea (2 por junta,
+//     em lados opostos) entra de fora do tubo -> furo passante Ø3,4 na fêmea
+//     -> heatinsert M3 no macho (furo Ø4,0×6,0; insert OD 4,6×5,7) a z=15 da
+//     boca/base, azimute 90° (centro da crista do macho; fase 180° do twist).
+//     Atrás do insert, reforço Ø10 dentro do furo Ø80 (não altera o furo
+//     livre mínimo Ø56). O tubo é furado depois de colar a fêmea, com uma
+//     guia externa que se alinha pelos 2 rasgos finos (1,0 mm de largura ×
+//     1,0 mm radial × 0,4 axial) no lábio exposto da fêmea: um no azimute do
+//     furo (90°) e outro a 90° dele (180°) — anti-virada da guia. O parafuso
+//     é M3×10 (cabeça allen na superfície externa do tubo); ver doc.
 // ============================================================================
 
 // ---------- CONFIG (editar aqui) ----------
@@ -122,6 +137,27 @@ tubo_parede   = 2.0;    // parede do tubo [mm] — REAL (Angelo, 2026-09-06)
 tubo_od       = tubo_id + 2 * tubo_parede;  // OD do tubo [mm] (= 104)
 labio_od      = tubo_od - 0.4;  // OD do lábio [mm] (103.6) — flush com o tubo
                                 // menos folga p/ nunca passar do OD real
+
+// Trava de rosca (v0.14) — Angelo: depois de rosquear o macho, um parafuso
+// radial TRAVA a rosca (não é só prender a fêmea no tubo): entra de fora do
+// tubo -> furo passante na fêmea -> heatinsert no macho. Um parafuso por
+// fêmea (2 por junta, em lados opostos no conjunto montado). O tubo é furado
+// DEPOIS de colar a fêmea, com uma guia externa que se alinha por 2 rasgos
+// finos no lábio da fêmea (única parte dela exposta fora do tubo).
+trava_on      = true;   // false p/ gerar como v0.13 (sem trava/rasgos)
+trava_m       = 3;      // parafuso da trava: M3 (ver trava_furo_d/paraf_compr)
+trava_furo_d  = 3.4;    // furo passante na fêmea (e no tubo, feito pela guia) [mm]
+trava_ang     = 90;     // azimute do furo/insert no frame local de cada peça [°]
+                        // (90° em z=15 cai no centro da crista do macho)
+trava_z       = 15;     // distância axial da boca da fêmea / base da espiga [mm]
+insert_od     = 4.6;    // insert de latão M3 (heat-set): OD do insert [mm]
+insert_furo_d = 4.0;    // furo impresso p/ heat-set M3 (OD 4.6) [mm]
+insert_prof   = 6.0;    // profundidade do furo do insert [mm] (insert 5.7)
+insert_pad_d  = 10.0;   // Ø do reforço local atrás do insert (entra no furo) [mm]
+trava_paraf_comp = 10;  // comprimento do parafuso M3 sob a cabeça [mm] — M3×10
+rasgo_larg    = 1.0;    // largura circunferencial do rasgo no lábio [mm]
+rasgo_prof    = 1.0;    // profundidade radial do rasgo (a partir do OD) [mm]
+rasgo_ang     = [0, 90];// rasgos (relativos ao furo): um no furo + um a 90°
 
 // Tirantes anti-delaminação (SÓ no macho) — ver histórico v0.6 no topo
 // 3 bosses (protuberâncias suaves) na parede INTERNA, a 120°, do corpo até
@@ -246,6 +282,17 @@ module anel(od, id, h) {
         translate([0, 0, -0.1])
             cylinder(d = id, h = h + 0.2, $fn = $fn_res);
     }
+}
+
+// Cilindro RADIAL (eixo no plano XY, apontando para o azimute ang):
+// diâmetro d, de r0 a r1 a partir do eixo Z, na altura z.
+// Usado nos furos/insert da trava e no reforço do macho (v0.14).
+module radial_cil(d, r0, r1, z, ang) {
+    translate([0, 0, z])
+        rotate([0, 0, ang])
+            translate([r0, 0, 0])
+                rotate([0, 90, 0])
+                    cylinder(d = d, h = r1 - r0, $fn = 48);
 }
 
 // ---------------------------------------------------------------------------
@@ -430,6 +477,44 @@ module espiga_roscada() {
 }
 
 // ---------------------------------------------------------------------------
+// TRAVA DE ROSCA (v0.14) — furo/insert radial no macho + reforço atrás dele.
+// O furo do insert fica no mesmo z/azimute em que a fêmea tem o furo passante
+// (trava_z=15, trava_ang=90): nesse ponto o macho está na CRISTA da rosca
+// (fase 180° do twist), então o furo abre na superfície Ø94 e desce 6 mm.
+// O reforço (insert_pad_d=10) entra no furo central Ø80 atrás do insert para
+// dar parede ao heat-set; não toca a rosca nem os 3 bosses/tirantes.
+// ---------------------------------------------------------------------------
+module trava_pad_macho() {
+    for (lado = [0:1]) {
+        if (lado == 0)
+            translate([0, 0, z_lab1 - 0.01])
+                radial_cil(insert_pad_d, furo_interno/2 - 4,
+                           furo_interno/2 + 2, trava_z, trava_ang);
+        else
+            translate([0, 0, z_lab0 + 0.01])
+                rotate([180, 0, 0])
+                    radial_cil(insert_pad_d, furo_interno/2 - 4,
+                               furo_interno/2 + 2, trava_z, trava_ang);
+    }
+}
+
+module trava_cut_macho() {
+    r_bot  = rosca_od/2 - insert_prof;   // fundo do furo do insert (r=41)
+    r_fora = rosca_od/2 + 2;             // sai da superfície (r=49)
+    for (lado = [0:1]) {
+        if (lado == 0)
+            translate([0, 0, z_lab1 - 0.01])
+                radial_cil(insert_furo_d, r_bot, r_fora,
+                           trava_z, trava_ang);
+        else
+            translate([0, 0, z_lab0 + 0.01])
+                rotate([180, 0, 0])
+                    radial_cil(insert_furo_d, r_bot, r_fora,
+                               trava_z, trava_ang);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // MACHO DUPLO (v0.13): duas espigas rosqueadas de 60 mm frente a frente, com
 // um LÁBIO CENTRAL de 0,4 mm entre elas (marcador do meio: se uma fêmea não
 // rosqueou até o fim, aparece o vão ao lado do lábio). O lábio tem OD 103,6
@@ -462,11 +547,18 @@ module macho() {
                     rotate([180, 0, 0])
                         espiga_roscada();
             }
+            if (tipo_encaixe == "rosca" && trava_on)
+                trava_pad_macho();
+
             // TODO(baioneta): if (tipo_encaixe == "baioneta") { macho_baioneta(); }
         }
 
         // Tirantes de ponta a ponta (ver tirantes_macho)
         tirantes_macho();
+
+        // Trava de rosca (v0.14): furo radial do heatinsert nas duas espigas
+        if (tipo_encaixe == "rosca" && trava_on)
+            trava_cut_macho();
     }
 }
 
@@ -540,6 +632,20 @@ module femea() {
             // Chanfro de guia na boca do recesso (z=0, aresta interna)
             if (chanfro_on)
                 chanfro_boca_femea();
+            // Trava de rosca (v0.14): furo passante radial do parafuso +
+            // 2 rasgos finos na parte exposta do lábio (indexação da guia)
+            if (trava_on) {
+                radial_cil(trava_furo_d, furo_interno/2, od_peca/2 + 2,
+                           trava_z, trava_ang);
+                if (labio_on) {
+                    for (a = rasgo_ang)
+                        rotate([0, 0, trava_ang + a])
+                            translate([labio_od/2 - rasgo_prof,
+                                       -rasgo_larg/2, -0.05])
+                                cube([rasgo_prof + 0.35, rasgo_larg,
+                                      labio_esp + 0.1]);
+                }
+            }
         }
     } else {
         // baioneta (futuro): boca com ranhuras em L, sem rosca
@@ -567,6 +673,32 @@ module parafusos_tirante() {
     }
 }
 
+// Trava de rosca (v0.14): parafuso M3 (visualização, no frame da fêmea) e
+// insert de latão (visualização, no frame da espiga do macho). O furo do
+// insert e o furo passante da fêmea já são cortados nos módulos macho/femea.
+module parafuso_trava_femea() {
+    // haste M3×10: da superfície do tubo (r=52) até r=42 (dentro do insert);
+    // cabeça allen na superfície externa do tubo.
+    radial_cil(trava_m, tubo_od/2 - trava_paraf_comp, tubo_od/2,
+               trava_z, trava_ang);
+    radial_cil(pf_cabeca_d, tubo_od/2, tubo_od/2 + pf_cabeca_h,
+               trava_z, trava_ang);
+}
+
+module inserts_trava_macho() {
+    for (lado = [0:1]) {
+        if (lado == 0)
+            translate([0, 0, z_lab1 - 0.01])
+                radial_cil(insert_od, rosca_od/2 - insert_prof + 0.3,
+                           rosca_od/2 - 0.3, trava_z, trava_ang);
+        else
+            translate([0, 0, z_lab0 + 0.01])
+                rotate([180, 0, 0])
+                    radial_cil(insert_od, rosca_od/2 - insert_prof + 0.3,
+                               rosca_od/2 - 0.3, trava_z, trava_ang);
+    }
+}
+
 // ---------- Montagem ----------
 // v0.13: o macho duplo rosqueia em DUAS fêmeas — uma em cada tubo que se une.
 // A fêmea de cima entra pela boca (face em z=z_lab1, corpo para cima); a de
@@ -579,12 +711,22 @@ if (somente_macho) {
     color("darkorange", 1.0) macho();
 } else if (exploded) {
     color("darkorange", 1.0)  macho();
+    if (trava_on) color("goldenrod", 1.0) inserts_trava_macho();
     color("deepskyblue", 0.45) translate([0, 0, z_lab1 + sep]) femea();
     color("deepskyblue", 0.45) translate([0, 0, z_lab0 - sep]) rotate([180, 0, 0]) femea();
     color("silver", 0.9) parafusos_tirante();
+    if (trava_on) {
+        color("silver", 0.9) translate([0, 0, z_lab1 + sep]) parafuso_trava_femea();
+        color("silver", 0.9) translate([0, 0, z_lab0 - sep]) rotate([180, 0, 0]) parafuso_trava_femea();
+    }
 } else {
     color("darkorange", 1.0)  macho();
+    if (trava_on) color("goldenrod", 1.0) inserts_trava_macho();
     color("deepskyblue", 0.45) translate([0, 0, z_lab1]) femea();
     color("deepskyblue", 0.45) translate([0, 0, z_lab0]) rotate([180, 0, 0]) femea();
     color("silver", 0.9) parafusos_tirante();
+    if (trava_on) {
+        color("silver", 0.9) translate([0, 0, z_lab1]) parafuso_trava_femea();
+        color("silver", 0.9) translate([0, 0, z_lab0]) rotate([180, 0, 0]) parafuso_trava_femea();
+    }
 }
