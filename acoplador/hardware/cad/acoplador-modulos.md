@@ -1,7 +1,9 @@
-# Acoplador de módulos — estrutura genérica Serra Rocketry (v0.14)
+# Acoplador de módulos — estrutura genérica Serra Rocketry (v0.15)
 
 Arquivo: `acoplador-modulos.scad` (OpenSCAD paramétrico)
-Status: **v0.14 — trava de rosca radial**: rosca dupla sem miolo (v0.13) + 1 parafuso M3 radial por fêmea (2 por junta, lados opostos) que entra pelo tubo → furo passante na fêmea → heatinsert M3 no macho; no lábio exposto da fêmea, 2 rasgos finos de 1 mm alinham a guia externa de furação. Malha validada; faltam a guia de furação, a impressão e o ensaio.
+Status: **v0.15 — trava de rosca + guia externa de furação**: rosca dupla sem miolo (v0.13) + 1 parafuso M3 radial por fêmea (2 por junta, lados opostos) que entra pelo tubo → furo passante na fêmea → heatinsert M3 no macho; no lábio exposto da fêmea, 2 rasgos finos de 1 mm alinham a **guia externa** (novo módulo `guia_furacao()`) que fura o tubo depois da colagem. **⚠️ NÃO TESTADO EM IMPRESSÃO/BANCADA:** a validação é só de malha/STL; falta imprimir, testar encaixe, furação, insert e aperto.
+
+> ⚠️ **NÃO TESTADO:** a validação abaixo é apenas geométrica (STL/trimesh: watertight, encaixe e alinhamento). Ainda **não foi impresso nem testado na bancada** — encaixe no tubo real, dentes nos rasgos, furação do tubo, instalação do heatinsert e aperto do parafuso seguem pendentes.
 
 ![Seção x=0 — trava de rosca (v0.14)](media/acoplador-v14-secao-trava.png)
 
@@ -9,7 +11,7 @@ Status: **v0.14 — trava de rosca radial**: rosca dupla sem miolo (v0.13) + 1 p
 
 ![Nomes das partes — v0.13](media/acoplador-v13-nomes.png)
 
-Legenda usada na conversa: **macho duplo**, **espiga rosqueada**, **chanfro de guia**, **cabeça allen**, **tirante M3×115**, **porca**, **fêmea**, **furo central**, **lábio central 0,4 mm**, **lábio da fêmea 0,4 mm**, **rosca engatada**, **boss Ø16**, **filete R3**, **furo do tirante Ø3,4**. Somam-se na v0.14: **parafuso de trava M3×10**, **insert de latão M3 (heat-set)**, **reforço do insert**, **rasgo da guia**.
+Legenda usada na conversa: **macho duplo**, **espiga rosqueada**, **chanfro de guia**, **cabeça allen**, **tirante M3×115**, **porca**, **fêmea**, **furo central**, **lábio central 0,4 mm**, **lábio da fêmea 0,4 mm**, **rosca engatada**, **boss Ø16**, **filete R3**, **furo do tirante Ø3,4**. Somam-se na v0.14: **parafuso de trava M3×10**, **insert de latão M3 (heat-set)**, **reforço do insert**, **rasgo da guia**. Na v0.15: **guia externa de furação**, **flange de encosto**, **dente de indexação**, **furo-guia Ø3,4**.
 
 ## Trava de rosca e rasgos da guia (v0.14)
 
@@ -29,6 +31,20 @@ Legenda usada na conversa: **macho duplo**, **espiga rosqueada**, **chanfro de g
 ![Detalhe da trava superior](media/acoplador-v14-detalhe-trava.png)
 
 ![Boca da fêmea — 2 rasgos no lábio (vista de baixo)](media/acoplador-v14-femea-boca.png)
+
+## Guia externa de furação (v0.15)
+
+Módulo `guia_furacao()` no mesmo `.scad` (exporta com `use <...>; guia_furacao();`). É **ferramenta de bancada** — não voa — na mesma frame da fêmea: **z = 0 na boca**; z > 0 ao longo do tubo. Encaixa pela **ponta do tubo (lado da fêmea)** e é empurrada até o flange encostar no lábio; os dentes entram nos rasgos.
+
+- **Anel:** ID **104,4** (folga 0,2 mm no tubo OD 104), OD **118**, altura **24 mm** a partir da face do lábio; parede 6,8 mm. Imprime **em pé, sem suporte** — o furo-guia horizontal é uma ponte curta de 3,4 mm, como na guia externa do RBF.
+- **Encaixe axial/angular:** **flange de encosto** ID 101, z = −2..0, apoia na face do lábio (r 50,5..51,8) e dá o axial; **2 dentes** de 0,8 × 0,9 × 0,35 mm (z = 0..0,35) entram nos **2 rasgos** da fêmea (azimutes 90° e 180°), com folga de 0,1 mm na largura e 0,05 mm no axial — travam o ângulo e impedem virar 180°.
+- **Furo-guia:** **Ø3,4** radial em **z = 15** da boca (= **14,6 mm da face do tubo**), azimute 90°, atravessando 6,8 mm de parede; alinhado ao furo Ø3,4 da fêmea. Ream os furos-guia com a própria broca se a impressão fechar.
+- **Uso:** colar a fêmea no tubo; encaixar a guia na ponta do tubo com os dentes nos rasgos até o flange encostar no lábio; conferir o alinhamento do furo-guia com o furo da fêmea; furar o tubo Ø3,4 através da guia (a broca só atravessa a parede de 2 mm do tubo — o furo da fêmea já existe); retirar a guia; instalar o insert no macho e montar.
+- **Medido no STL:** guia watertight, 1 corpo, **62,755 cm³** / 1 380 faces, bounds 118 × 118 × 26 mm (z = −2..24). Teste de encaixe com a fêmea v0.14: **sem penetração** (signed max 0,0000; n > 1e-4 = 0); dentes dentro dos rasgos nos dois azimutes (ponto no dente 90°/180°: guia = dentro, fêmea = fora); folga radial no tubo 0,2 mm; raio no eixo do furo-guia só encontra a parede oposta (y = −52,2/−59,0) → furo passante e livre.
+
+![Guia externa de furação — seção x = 0 anotada](media/acoplador-v15-guia-secao.png)
+
+![Guia externa de furação — vista 3D](media/acoplador-v15-guia.png)
 
 ## O que é (v0.13)
 
@@ -170,6 +186,7 @@ Macho duplo e fêmea isolados (geometria v0.13):
 - **v0.12**: **rosca dupla** — o corpo colado no tubo virou **miolo central** de 60 mm entre duas espigas rosqueadas (total 180 mm); cada tubo recebe uma fêmea; tirantes só no miolo (furo livre Ø80 nas espigas, Ø56 no miolo). Lábios de 1 mm; chanfro nas duas pontas.
 - **v0.13**: **rosca dupla sem miolo e tirantes de ponta a ponta** — o miolo e os lábios de 1 mm saíram; o macho são duas espigas de 60 mm com lábio central de 0,4 mm (120,4 mm); lábio da fêmea 0,4 mm; tubos afastados 1,2 mm; tirantes/bosses de ponta a ponta (haste M3×115); furo montado Ø56 (bosses em todo o comprimento).
 - **v0.14**: **trava de rosca radial** — parafuso M3×10 por fêmea (2 por junta, lados opostos), furo passante Ø3,4 na fêmea, heatinsert M3 (furo Ø4,0×6,0) nas duas espigas do macho a z = 15 / 90° (centro da crista), reforço Ø10 atrás do insert; 2 rasgos finos de 1×1×0,4 mm no lábio exposto da fêmea (90° e 180°) para a guia externa de furação. Tubo furado depois da colagem, a 14,6 mm da face do tubo.
+- **v0.15**: **guia externa de furação** (`guia_furacao()`, ferramenta de bancada) — anel ID 104,4 / OD 118 × 24 mm, flange de encosto ID 101 apoiando no lábio da fêmea, 2 dentes (0,8×0,9×0,35) nos rasgos (90°/180°) e furo-guia Ø3,4 em z = 15 / 90° (14,6 mm da face do tubo), parede 6,8 mm; imprimível em pé sem suporte.
 
 ## Pendências
 
@@ -179,7 +196,7 @@ Macho duplo e fêmea isolados (geometria v0.13):
 - [ ] Ensaio de carga da junta (axial e torque) e verificar delaminação com os tirantes de ponta a ponta.
 - [ ] Conferir na peça impressa o lábio central de 0,4 mm e os lábios das fêmeas de 0,4 mm (0,4 = 1 camada com bico 0,4; se não sair definido, rever espessura/chanfro).
 - [ ] Decidir M3 vs M4/M5; para M3 haste **115 mm** (M3×115); para M4/M5 conferir comprimento (furo/porca acompanham a tabela).
-- [ ] **Desenhar a guia de furação externa (v0.14)**: abraçar o OD 104 do tubo, encostar no lábio/face do tubo, 2 dentes nos rasgos (90° e 180°) e furo-guia Ø3,4 a 14,6 mm da face do tubo; usar a guia externa do RBF como referência.
+- [ ] **Imprimir e testar a guia v0.15**: encaixe no tubo real (folga 0,2 mm), dentes nos rasgos (folga 0,1), alinhamento do furo-guia com o furo da fêmea; ream o furo-guia com a broca Ø3,4 se a impressão fechar.
 - [ ] Confirmar o **insert de latão M3** (OD 4,6 × 5,7 mm) e o **parafuso M3×10** reais; decidir se a cabeça allen fica externa no tubo ou se precisa de assento escariado/abaulado.
 - [ ] **Imprimir e testar a trava**: furo da fêmea/tubo Ø3,4, instalar o heatinsert no reforço Ø10, aperto do M3×10 e ciclos de montagem — medir se o insert segura e se o lábio de 0,4 mm aguenta o rasgo.
 

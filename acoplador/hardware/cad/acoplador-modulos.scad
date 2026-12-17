@@ -1,5 +1,5 @@
 // ============================================================================
-// Acoplador de módulos — estrutura genérica Serra Rocketry (v0.14 — trava de rosca radial: insert no macho, furo na fêmea, rasgos de guia no lábio)
+// Acoplador de módulos — estrutura genérica Serra Rocketry (v0.15 — trava de rosca radial + guia externa de furação)
 //
 // Três peças que se acoplam (v0.14):
 //   - MACHO DUPLO: duas espigas rosqueadas de 60 mm frente a frente (rosca
@@ -113,6 +113,13 @@
 //     1,0 mm radial × 0,4 axial) no lábio exposto da fêmea: um no azimute do
 //     furo (90°) e outro a 90° dele (180°) — anti-virada da guia. O parafuso
 //     é M3×10 (cabeça allen na superfície externa do tubo); ver doc.
+//   - v0.15: GUIA EXTERNA DE FURAÇÃO (módulo `guia_furacao()`; ferramenta de
+//     bancada, não voa). Anel ID 104,4 / OD 118 × 24 mm que abraça o tubo e
+//     encosta na face do lábio da fêmea: flange ID 101 (z=-2..0) dá o axial
+//     e 2 dentes (0,8×0,9×0,35) entram nos rasgos (90°/180°) — antirrotação.
+//     Furo-guia Ø3,4 radial em z=15/90° (14,6 mm da face do tubo), parede
+//     6,8 mm; imprime em pé, sem suporte. Furar o tubo pela guia depois de
+//     colar a fêmea; o furo Ø3,4 da fêmea já está pronto.
 // ============================================================================
 
 // ---------- CONFIG (editar aqui) ----------
@@ -158,6 +165,22 @@ trava_paraf_comp = 10;  // comprimento do parafuso M3 sob a cabeça [mm] — M3�
 rasgo_larg    = 1.0;    // largura circunferencial do rasgo no lábio [mm]
 rasgo_prof    = 1.0;    // profundidade radial do rasgo (a partir do OD) [mm]
 rasgo_ang     = [0, 90];// rasgos (relativos ao furo): um no furo + um a 90°
+
+// Guia externa de furação (v0.15) — FERRAMENTA DE BANCADA (não voa).
+// Abraça o tubo OD 104 e encosta na face do lábio da fêmea; 2 dentes entram
+// nos 2 rasgos do lábio (indexação angular) e um furo-guia Ø3,4 no azimute do
+// furo da fêmea, a z=15 da boca (=14,6 mm da face do tubo), guia a broca no
+// tubo já colado. Segue o estilo da guia externa do RBF (ID 104,4; desliza no
+// tubo; imprimir em pé, sem suporte; ream com a broca se fechar).
+guia_folga       = 0.2;   // folga radial no OD do tubo (ID = 104,4) [mm]
+guia_parede      = 7.0;   // parede do anel (OD = 118) — 6,8 mm de furo-guia
+guia_comp        = 24.0;  // comprimento do anel a partir da face do lábio [mm]
+guia_flange_esp  = 2.0;   // espessura do flange de encosto (z<0) [mm]
+guia_flange_id   = 101.0; // ID do flange (encosta no lábio: r 50,5..51,8) [mm]
+guia_furo_d      = trava_furo_d; // furo-guia da broca = Ø3,4 do tubo/fêmea
+guia_dente_larg  = 0.8;   // largura circ. do dente (rasgo 1,0; folga 0,1/lado)
+guia_dente_alt   = 0.35;  // altura axial do dente (rasgo 0,4; folga 0,05)
+guia_dente_prof  = 0.9;   // prof. radial do dente (rasgo 1,0; folga 0,1 total)
 
 // Tirantes anti-delaminação (SÓ no macho) — ver histórico v0.6 no topo
 // 3 bosses (protuberâncias suaves) na parede INTERNA, a 120°, do corpo até
@@ -696,6 +719,33 @@ module inserts_trava_macho() {
                 rotate([180, 0, 0])
                     radial_cil(insert_od, rosca_od/2 - insert_prof + 0.3,
                                rosca_od/2 - 0.3, trava_z, trava_ang);
+    }
+}
+
+// Guia externa de furação (v0.15): ferramenta de bancada, mesma frame da
+// fêmea (z=0 na boca; z>0 ao longo do tubo). Encaixa por cima do lábio:
+// flange z=-2..0 encosta na face do lábio; 2 dentes z=0..0,35 entram nos
+// rasgos (90° e 180°); anel ID 104,4 desliza no tubo (OD 104). Furo-guia
+// Ø3,4 em z=15/90° atravessa 6,8 mm de parede (sem boss, imprimível em pé
+// sem suporte — ponte curta do furo, como na guia do RBF).
+module guia_furacao() {
+    Rin  = tubo_od/2 + guia_folga;   // 52,2
+    Rout = tubo_od/2 + guia_parede;  // 59,0
+    difference() {
+        union() {
+            anel(2*Rout, 2*Rin, guia_comp);
+            translate([0, 0, -guia_flange_esp])
+                anel(2*Rout, guia_flange_id, guia_flange_esp);
+            for (a = rasgo_ang)
+                rotate([0, 0, trava_ang + a])
+                    translate([labio_od/2 - rasgo_prof +
+                               (rasgo_prof - guia_dente_prof)/2,
+                               -guia_dente_larg/2, 0])
+                        cube([guia_dente_prof, guia_dente_larg,
+                              guia_dente_alt]);
+        }
+        radial_cil(guia_furo_d, Rin - 1.0, Rout + 2.0,
+                   trava_z, trava_ang);
     }
 }
 
