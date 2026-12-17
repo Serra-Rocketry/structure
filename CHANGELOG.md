@@ -5,6 +5,19 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.5.0] - 2026-12-17
+
+### Adicionado
+
+- Acoplador de módulos **v0.15**: módulo **`guia_furacao()`** (ferramenta de bancada, não voa) — guia externa de furação do tubo depois de colada a fêmea. Anel ID 104,4 / OD 118 × 24 mm, flange de encosto ID 101 (z = −2..0) apoiando na face do lábio, 2 dentes de 0,8 × 0,9 × 0,35 mm nos rasgos da fêmea (90° e 180°) e furo-guia Ø3,4 radial em z = 15 / 90° (14,6 mm da face do tubo), parede 6,8 mm. Imprime em pé, sem suporte.
+- Renders v0.15: `acoplador-v15-guia-secao.png` (seção x = 0 anotada) e `acoplador-v15-guia.png` (3D).
+- Documentação v0.15: encaixe axial/angular, furo-guia, modo de usar e medições.
+
+### Validado
+
+- Guia: watertight, 1 corpo, **62,755 cm³** / 1 380 faces, bounds 118 × 118 × 26 mm (z = −2..24).
+- Encaixe com a fêmea v0.14: sem penetração (signed max 0,0000; n > 1e-4 = 0); dentes dentro dos rasgos nos dois azimutes; folga radial no tubo 0,2 mm; furo-guia passante e livre (raio no eixo só encontra a parede oposta em y = −52,2/−59,0).
+
 ## [0.4.0] - 2026-12-17
 
 ### Adicionado
