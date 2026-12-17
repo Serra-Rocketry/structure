@@ -1,60 +1,66 @@
-# Acoplador de módulos — estrutura genérica Serra Rocketry (v0.12)
+# Acoplador de módulos — estrutura genérica Serra Rocketry (v0.13)
 
 Arquivo: `acoplador-modulos.scad` (OpenSCAD paramétrico)
-Status: **v0.12 — rosca dupla**: macho com miolo central (tirantes) entre duas espigas rosqueadas + uma fêmea colada em cada tubo. Malha validada (watertight, zero penetração); pendente impressão e ensaio de carga.
+Status: **v0.13 — rosca dupla sem miolo**: duas espigas rosqueadas de 60 mm com lábio central de 0,4 mm + uma fêmea (lábio 0,4 mm) colada em cada tubo; os 3 tirantes M3 e bosses correm o macho **de ponta a ponta**. Malha validada (watertight, zero penetração); pendente impressão e ensaio de carga.
 
-![Prancha do estado atual (v0.12)](media/acoplador-v12-estado-atual.png)
+![Prancha do estado atual (v0.13)](media/acoplador-v13-estado-atual.png)
 
-## O que é (v0.12)
+## O que é (v0.13)
 
 O acoplador é um conjunto de **três peças por junta**:
 
-- **MACHO DUPLO**: miolo central de 60 mm (com os 3 tirantes M3 e bosses Ø16 + filete R3) + uma **espiga rosqueada de 60 mm para cada lado** — rosca para cima e para baixo. O macho **não é colado em tubo nenhum**: rosqueia nas duas fêmeas.
-- **FÊMEA (×2)**: anel de 64 mm com recesso rosqueado de 60 mm (rosca interna) e lábio de batente na boca; colado dentro de cada tubo, com a boca e o lábio para fora. Cada ponta de módulo recebe uma fêmea.
+- **MACHO DUPLO**: duas espigas rosqueadas de 60 mm frente a frente (rosca para cima e para baixo) unidas por um **lábio central de 0,4 mm** — total **120,4 mm** (60 + 0,4 + 60). Os 3 tirantes M3 + bosses Ø16 (filete R3) atravessam o macho **inteiro**. O macho **não é colado em tubo nenhum**: rosqueia nas duas fêmeas.
+- **FÊMEA (×2)**: anel de 64 mm com recesso rosqueado de 60 mm (rosca interna) e lábio de boca de **0,4 mm**; colado dentro de cada tubo, com a boca e o lábio para fora. Cada ponta de módulo recebe uma fêmea.
 
-### Por que mudou (v0.11 → v0.12)
+### Por que mudou (v0.12 → v0.13)
 
-No v0.11 o corpo liso do macho (60 mm, com bosses e tirantes) era **colado dentro do tubo A**; a passagem livre caía para Ø56 (altura dos bosses) e atrapalhava **inserir material dentro do tubo**. A fêmea ocupa menos espaço: o furo dela é Ø90 e a espiga (sem bosses) deixa furo livre Ø80 — por isso as duas pontas passaram a ser rosqueadas, com fêmea em cada tubo e o macho virando miolo central entre as duas.
+Na v0.12 o macho tinha um **miolo central de 60 mm** entre as duas roscas, e os tirantes só seguravam esse miolo. Angelo: o **espaço entre os tubos deve ser zero** e o **espaço entre as duas roscas não deve existir** — só um **pequeno lábio** para identificar qual rosca, porventura, não rosqueou até o final (pode ser 0,4 mm). E o **parafuso deve ir do início até o final do acoplador**, como na v0.11, para segurar **todas** as camadas: só no miolo fica frágil.
 
 ### Consequências dimensionais (medido)
 
-- Macho duplo: **180 mm** = 60 (rosca de baixo) + 60 (miolo) + 60 (rosca de cima). Montado com as 2 fêmeas: **188 mm** (z = −4..184).
-- As pontas dos tubos ficam afastadas **62 mm** (2 lábios de 1 mm + miolo de 60 mm) — no v0.11 eram 2 mm (os dois lábios). Cada junta cresce 60 mm.
+- Macho duplo: **120,4 mm** (60 espiga de baixo + 0,4 lábio central + 60 espiga de cima); montado com as 2 fêmeas: **128,4 mm** (z = −4..124,4).
+- As pontas dos **tubos** ficam afastadas **1,2 mm** = lábio da fêmea 0,4 + lábio central 0,4 + lábio da fêmea 0,4 (antes 62 mm com o miolo). Os tubos ficam praticamente encostados — só o colar de 1,2 mm.
 - Cada junta tem **2 engates de rosca** de 60 mm (2 voltas de passo 30 mm por lado).
-- Massa do conjunto (1 macho + 2 fêmeas), 526,6 cm³: **ABS 548 g** (macho 392 + 2×78), **PETG 669 g**, **PLA 653 g**.
-- `comp_miolo` é parâmetro (60 mm, herdado do corpo v0.11). Encurtar reduz comprimento e massa, e pede revisar o comprimento dos tirantes.
+- Volume/massa do conjunto (1 macho + 2 fêmeas), **388,7 cm³**: **ABS 404 g** (macho 249 + 2×78), **PETG 494 g** (304 + 2×95), **PLA 482 g** (297 + 2×93).
+- **Furo montado**: com os bosses de ponta a ponta (v0.13), o furo livre mínimo é **Ø56** na altura dos 3 bosses, do início ao fim do macho (como a v0.11); fora dos bosses o furo é Ø80. A fêmea sozinha tem **Ø90** — o ganho de espaço é o do tubo com o macho fora (a fêmea é um anel liso de 64 mm).
 
-## Tirantes no miolo e a impressão 3D (v0.12)
+### Retiradas registradas (v0.12 → v0.13) — tarefas
 
-Os 3 tirantes M3 ficam **só no miolo** (z = 60..120), no centro dos bosses Ø16 — as espigas não têm boss nem furo de tirante (é isso que mantém o furo livre Ø80 nelas). Explicação registrada com Angelo:
+- [x] Retirar o **miolo central de 60 mm** do macho (e o parâmetro `comp_miolo`).
+- [x] Retirar os **lábios de 1 mm** das faces do miolo; o macho fica só com o **lábio central de 0,4 mm** entre as duas roscas.
+- [x] Reduzir o **lábio da fêmea** de 1 mm para **0,4 mm** (`labio_esp`).
+- [x] Retirar os **bosses/tirantes só do miolo**: voltam a atravessar o macho inteiro (120,4 mm), como na v0.11.
+- [x] Retirar `fn_rosca` (parâmetro morto, nunca usado).
+- [x] Retirar renders e doc v0.12 (substituídos por v0.13).
+- [ ] Revisar se sobra alguma referência a miolo/lábio de 1 mm nas issues #10/#11 e no PR.
 
-> Como a peça vai ser impressa em 3D (FDM, camadas empilhadas), os parafusos internos do miolo garantem que as camadas **não se soltem** (delaminação, o elo fraco da peça impressa) e permitem que a impressão seja feita numa **posição mais fácil** (macho em pé, eixo Z = eixo das roscas). Sem os tirantes seria preciso deitar a peça ou mudar a orientação para a carga não separar as camadas.
+## Tirantes de ponta a ponta e a impressão 3D (v0.13)
 
-O que os tirantes fazem: atravessam o miolo inteiro (furo longitudinal Ø3,4 no centro de cada boss) e comprimem o empilhamento das camadas entre a **cabeça** (face de cima do miolo, allen embutida `margem_topo` = 2 mm abaixo da face) e a **porca** (face de baixo, bolsão hexagonal embutido `margem_fundo` = 1 mm acima da face). Aperto com a fêmea desrosqueada — a chave allen desce pelo furo Ø80 da espiga.
+Os 3 tirantes M3 + bosses Ø16 atravessam o **macho inteiro** (120,4 mm: as duas espigas + o lábio central), no centro de cada boss. Explicação registrada com Angelo:
 
-**Comprimento do tirante (M3)**: assento da cabeça em z = 115 (miolo 60..120); porca de z = 61,05 a 63,45 → haste de **54–55 mm** cobre a porca inteira sem sobressair: **M3×55 de rosca total** (ponta em z = 60, alinhada à face de baixo do miolo) ou barra roscada cortada em 55 mm. No v0.11 (corpo 60 + espiga 60) eram ~118 mm de haste.
+> Como a peça vai ser impressa em 3D (FDM, camadas empilhadas), os parafusos internos garantem que as camadas **não se soltem** (delaminação, o elo fraco da peça impressa) e permitem que a impressão seja feita numa **posição mais fácil** (macho em pé, eixo Z = eixo das roscas). Sem os tirantes seria preciso deitar a peça ou mudar a orientação para a carga não separar as camadas. Só no miolo (v0.12) o parafuso segurava o meio e a peça ficava frágil.
 
-**Ponto de atenção**: as duas espigas (60 mm cada) não são atravessadas pelos tirantes; a resistência à delaminação delas fica na adesão entre camadas. Se o ensaio de carga reprovar as espigas, as saídas são levar os tirantes até as espigas (exige boss nas espigas → furo volta a Ø56) ou mudar a orientação de impressão.
+O que os tirantes fazem: atravessam o macho todo (furo longitudinal Ø3,4 no centro de cada boss) e comprimem o empilhamento das camadas entre a **cabeça** (topo da espiga de cima, allen embutida `margem_topo` = 2 mm abaixo da face, z = 118,4) e a **porca** (coroa inferior, bolsão hexagonal embutido `margem_fundo` = 1 mm acima da face, z = 1..3,45). Aperto com a chave allen pelo topo com a fêmea desrosqueada.
 
-## Lábio de batente de colagem (v0.7; nos dois lados desde v0.12)
+**Comprimento do tirante (M3)**: assento da cabeça em z = 115,4 (topo em 120,4); porca de z = 1,05 a 3,45 → haste de **114,4–115,4 mm** cobre a porca inteira sem sobressair: **M3×115 de rosca total** (ponta em z = 0,4, acima da face inferior) ou barra roscada cortada em 115 mm. No v0.11 (total 120 mm) era o mesmo comprimento (~115 mm). Para M4/M5, usar a tabela (muda `margem_topo`, `pf_cabeca_h`, `pf_porca_h`) e conferir.
 
-Cada peça tem um anel fino na borda que fica na boca do tubo quando colada — serve de batente: na hora de colar, o tubo encosta no lábio e **não deixa a peça entrar demais** (a profundidade de colagem fica definida e igual nas duas pontas).
+## Lábios (v0.13)
 
-- **Macho**: anel nas **duas faces do miolo** (z_miolo0 = 60 e z_miolo1 = 120), no ombro onde cada espiga nasce. O tubo encosta aí quando a fêmea está rosqueada.
-- **Fêmea**: anel na boca do recesso (face z = 0). O tubo encosta aí com a boca alinhada à face que recebe o macho.
-- **Geometria**: anel de espessura axial `labio_esp` = 1 mm (paramétrico; 0,4 mm é o mínimo de 1 parede FDM) e OD `labio_od` = 103,6 mm — OD do tubo (ID 100 + parede 2 mm) menos 0,4 de folga, para ficar **flush por fora** (nunca passar do OD do tubo). Na montagem o lábio do miolo e o lábio da fêmea se encontram: colar contínuo de ~2 mm com o OD do tubo em **cada** junta.
-- Parâmetros: `labio_on` (liga/desliga), `labio_esp`, `tubo_id`, `tubo_parede` (= 2, real), `labio_od`.
+- **Lábio central do macho**: anel Ø103,6 (OD do tubo menos 0,4) × **0,4 mm** de espessura axial, em z = 60..60,4, entre as duas roscas. É o **marcador do meio**: com as duas fêmeas rosqueadas até o fim, ele fica entre as faces delas; se uma fêmea não rosqueou até o final, aparece um vão de um dos lados do lábio. Tem o furo Ø80 internamente (os bosses passam por ele).
+- **Lábio da fêmea**: anel na boca do recesso (z = 0..0,4, OD 103,6) — batente de colagem: o tubo encosta nele e não deixa a fêmea entrar demais. Espessura axial `labio_esp` = **0,4 mm** (1 parede FDM; antes 1 mm).
+- Montado: os três anéis de 0,4 mm (lábio fêmea de baixo + lábio central + lábio fêmea de cima) formam o colar de **1,2 mm** entre os tubos, OD 103,6 (flush com o tubo OD 104 menos 0,4).
+- Parâmetros: `labio_on` (liga/desliga o lábio da fêmea), `labio_esp` (= 0,4), `tubo_id` = 100, `tubo_parede` = 2 (real), `tubo_od` = 104, `labio_od` = 103,6.
 
 ## Chanfro de guia na rosca (v0.8; nas duas pontas desde v0.12)
 
 Para **facilitar o encontro e a inserção** na hora de encaixar:
 
-- **Macho**: chanfro de 45° na aresta externa da **ponta de cada espiga** (z = 0 e z = 180) — a crista chega afunilada (Ø94 → Ø90 na face da ponta), então o começo da rosca não "pega" torto na entrada.
+- **Macho**: chanfro de 45° na aresta externa da **ponta de cada espiga** (z = 0 e z = 120,4) — a crista chega afunilada (Ø94 → Ø90 na face da ponta), então o começo da rosca não "pega" torto na entrada.
 - **Fêmea**: chanfro de 45° na aresta interna da **boca do recesso** (z = 0) — alarga a entrada (boca de sino, Ø94,8 → Ø98,8 na face) e guia a espiga para o centro.
 - Parâmetros: `chanfro_on` (liga/desliga) e `chanfro_rosca` = 2 mm (45°).
 - ⚠️ Na fêmea o chanfro não pode passar da parede da boca (2,4 mm sem lábio; com lábio o aro continua com ~2,4 mm).
 
-## Perfil V 60° e encaixe do par (v0.9; inalterado na v0.12)
+## Perfil V 60° e encaixe do par (v0.9; inalterado na v0.13)
 
 ### Por que mudou da quadrada (v0.8)
 
@@ -72,55 +78,56 @@ Correção: `larg_groove` (vão no raio médio) passou de 13,5 para **15,5 mm** 
 - **Piso plano no fundo do vão** (`rosca_fundo_flat = 0,3 mm`): o V inicial saiu com a malha fragmentada; o piso deixa a junção radial, a malha fecha limpa, e evita a ponta V na raiz.
 - **Folga axial no fundo do recesso** (`fundo_extra = 1 mm`): prolongamento de furo liso Ø90 além da rosca — a fêmea assenta no ombro sem a ponta da espiga encostar no fundo.
 
-### Validação do encaixe (v0.12)
+### Validação do encaixe (v0.13)
 
 Medido no STL exportado (OpenSCAD 2021.01 → trimesh):
 
-- Macho, fêmea e conjunto **watertight**, 1 componente cada; zero penetração nos dois pares (distância com sinal máx ≈ 7×10⁻¹⁵ mm; o contato coplanar é só o encosto dos lábios em z = 60 e z = 120, esperado).
-- **Folga mínima superfície-superfície na zona rosqueada: 0,077 mm** (6 mil pontos por direção em cada par; mediana ~0,48 mm). É a mesma do v0.11 — a folga nominal no canto é 0,20 mm (ponta do dente da fêmea r = 45,0 × início do flanco do macho r = 44,8); a malha facetada consome ~0,12 mm. Dobrar a discretização da hélice (72 fatias/volta) sobe a medida só para 0,091 mm — não é suficiente para recuperar o nominal.
-- **Furo livre**: seções em z = 10..59 e z = 121..175 dão r mínimo 39,98 mm → **Ø80 nas espigas** (sem bosses); no miolo (z = 61..119) r mínimo 28,00 mm → **Ø56 na altura dos 3 bosses**. A fêmea tem furo livre **Ø90** (ponta do dente r = 45).
-- Filete v0.11: tangência exata aos círculos do boss (Ø16) e do furo (Ø80), 2 gussets de 4,19 mm² por boss; fatia z = 90 mostra os 3 bosses a 120° com filete e furo Ø3,4.
+- Macho, fêmea e conjunto **watertight**, 1 componente cada; zero penetração nos dois pares (distância com sinal máx ≈ 7×10⁻¹⁵ mm; o contato coplanar é só o encosto das faces no lábio central em z = 60 e z = 60,4, esperado).
+- **Folga mínima superfície-superfície na zona rosqueada: 0,077 mm** (6 mil pontos por direção em cada par; mediana ~0,49 mm). É a mesma do v0.11 — a folga nominal no canto é 0,20 mm (ponta do dente da fêmea r = 45,0 × início do flanco do macho r = 44,8); a malha facetada consome ~0,12 mm. Dobrar a discretização da hélice (72 fatias/volta) sobe a medida só para 0,091 mm — não é suficiente para recuperar o nominal.
+- **Furo livre**: seções em z = 10..119 dão r mínimo 28,00 mm → **Ø56 na altura dos 3 bosses** (eles correm o macho inteiro; fora dos bosses Ø80). A fêmea tem furo livre **Ø90** (ponta do dente r = 45).
+- Filete v0.11: tangência exata aos círculos do boss (Ø16) e do furo (Ø80), 2 gussets de 4,19 mm² por boss; fatia z = 30 mostra os 3 bosses a 120° com filete e furo Ø3,4.
+- Lábio central: fatia em z = 60,2 dá r máximo 51,8 → **Ø103,6**, espessura 0,4 mm (z = 60..60,4).
 
-## Imagens (v0.12)
+## Imagens (v0.13)
 
-Prancha do estado atual (corte do conjunto montado + detalhe do miolo + fatia da planta):
+Prancha do estado atual (corte do conjunto montado + detalhe do lábio central + fatia da planta):
 
-![Prancha do estado atual](media/acoplador-v12-estado-atual.png)
+![Prancha do estado atual](media/acoplador-v13-estado-atual.png)
 
 Corte axial do conjunto montado (macho laranja, duas fêmeas azuis, tirantes cinza):
 
-![Corte axial do conjunto montado](media/acoplador-v12-corte-conjunto.png)
+![Corte axial do conjunto montado](media/acoplador-v13-corte-conjunto.png)
 
 Explodido (macho duplo entre as duas fêmeas):
 
-![Explodido](media/acoplador-v12-explodido.png)
+![Explodido](media/acoplador-v13-explodido.png)
 
-Detalhe do miolo em corte (bosses, tirante, cabeça/porca, espigas com furo livre):
+Detalhe da junção central em corte (lado +X ampliado): lábio central 0,4 mm do macho entre as faces das duas fêmeas, lábios das fêmeas 0,4 mm, rosca engatada dos dois lados:
 
-![Detalhe do miolo](media/acoplador-v12-detalhe-miolo.png)
+![Detalhe da junção](media/acoplador-v13-detalhe-lip.png)
 
-Fatia z = 90 mm (planta) com um boss Ø16 + filete R3 + furo Ø3,4 (os três bosses ficam a 120°):
+Fatia z = 30 mm (planta) com um boss Ø16 + filete R3 + furo Ø3,4 (os três bosses ficam a 120° e correm o macho inteiro):
 
-![Fatia do miolo](media/acoplador-v12-fatia-miolo.png)
+![Fatia do boss](media/acoplador-v13-fatia-boss.png)
 
-Macho duplo e fêmea isolados (geometria v0.12):
+Macho duplo e fêmea isolados (geometria v0.13):
 
-![Macho duplo](media/acoplador-v12-macho.png)
-![Fêmea](media/acoplador-v12-femea.png)
-![Corte da fêmea](media/acoplador-v12-femea-corte.png)
+![Macho duplo](media/acoplador-v13-macho.png)
+![Fêmea](media/acoplador-v13-femea.png)
+![Corte da fêmea](media/acoplador-v13-femea-corte.png)
 
 ## Estado das issues abertas
 
 ### #10 — rosca impressa se degrada na montagem (inserts de latão)
 
-- **Aberta**; o v0.12 não muda o conceito da rosca estrutural — são **duas** roscas V 60° impressas por junta (60 mm de engate cada). O que mudou foi onde fica o volume: as fêmeas ficam nos tubos e o macho entre eles.
+- **Aberta**; o v0.13 não muda o conceito da rosca estrutural — são **duas** roscas V 60° impressas por junta (60 mm de engate cada). O que mudou foi onde fica o volume: as fêmeas ficam nos tubos e o macho (120,4 mm) entre eles, rosqueado nas duas.
 - Dados para a decisão: rosca V 60° (30° da radial), passo 30 mm, 2 voltas (60 mm) por lado; folga radial 0,5 mm; folga mínima medida na malha 0,077 mm.
 - Alternativas em aberto: (a) manter a rosca impressa e validar em PETG/ABS com ciclos de montagem; (b) trocar a união por flanges com parafusos passantes + inserts de latão (muda o CAD e o conceito de centragem/vedação); (c) híbrido (inserts na fixação de módulos, rosca central mantida). Decisão do Angelo.
 
 ### #11 — parede fina acima dos parafusos (anel de reforço)
 
-- **Aberta**; no v0.12 os parafusos estão no **miolo** (não mais dentro do tubo). Parede do boss em volta do furo M3: 6,3 mm radial (furo Ø3,4: borda r = 37,7; boss r = 44,0). Acima da cabeça (z = 118,2..120) a região é o rebaixo Ø6,1 aberto até a face; o material em volta do rebaixo no boss dá (16 − 6,1)/2 = **4,95 mm** de parede radial. As espigas têm **4,5 mm** de parede na raiz (Ø80 → Ø89) e 2,5 mm de dente.
-- O anel de reforço colado da #11 (para a parede fina do arranjo antigo) precisa ser redefinido para a geometria v0.12; a região "acima dos parafusos" do v0.11 não existe mais do mesmo jeito. Decidir se a #11 é considerada resolvida pelo novo layout (tirantes no miolo, que é maciço e mais espesso) ou se ainda pede anel.
+- **Aberta**; os parafusos voltaram a atravessar o macho **de ponta a ponta** (v0.13), como na v0.11. Parede do boss em volta do furo M3: **6,3 mm** radial (furo Ø3,4: borda r = 37,7; boss r = 44,0). Acima da cabeça (z = 115,4..120,4) a região é o rebaixo Ø6,1 aberto até a face; o material em volta do rebaixo no boss dá (16 − 6,1)/2 = **4,95 mm** de parede radial. As espigas têm **4,5 mm** de parede na raiz (Ø80 → Ø89) e 2,5 mm de dente; o lábio central tem 0,4 mm de espessura axial.
+- O anel de reforço colado da #11 (para a parede fina do arranjo antigo) precisa ser redefinido para a geometria v0.13; a "parede acima dos parafusos" agora é o topo da espiga de cima (2 mm de margem acima da cabeça, rebaixo aberto). Decidir se a #11 é considerada resolvida pelo layout com tirantes de ponta a ponta ou se ainda pede anel.
 
 ## Histórico das versões (resumo)
 
@@ -129,21 +136,22 @@ Macho duplo e fêmea isolados (geometria v0.12):
 - **v0.4**: passo 16 mm, 4 voltas.
 - **v0.5**: passo 30 mm com 2 voltas (decisão do Angelo).
 - **v0.6**: tirantes anti-delaminação no macho; furo interno 84→80.
-- **v0.7**: lábio de batente de colagem no macho (ombro) e na fêmea (boca do recesso); parede do tubo 2 mm.
+- **v0.7**: lábio de batente de colagem no macho e na fêmea; parede do tubo 2 mm.
 - **v0.8**: chanfro de guia 45° (2 mm) no topo da rosca do macho e na boca do recesso da fêmea.
 - **v0.9**: perfil **V 60°** + **encaixe corrigido** (dente 14,5 / vão 15,5; raiz da fêmea com +tol; piso plano; folga axial no fundo; validação de interferência).
 - **v0.10**: boss **Ø16 uniforme** no corpo e na espiga; tirante+boss movidos para dentro (`boss_centro`/`tirante_r` derivados da raiz).
-- **v0.11**: filete **côncavo na base do boss** (R3, paramétrico; 2 gussets por boss) — suaviza a costura, reduz concentração de tensão e melhora a impressão FDM.
-- **v0.12**: **rosca dupla** — o corpo colado no tubo virou **miolo central** entre duas espigas rosqueadas (60 mm cada, total 180 mm); cada tubo recebe uma **fêmea** (furo livre Ø90; espigas sem boss = furo livre Ø80); os 3 tirantes M3 ficam só no miolo (impressão 3D: seguram as camadas contra delaminação e permitem imprimir em pé). Lábios de batente nas duas faces do miolo; chanfro nas duas pontas da rosca.
+- **v0.11**: filete **côncavo na base do boss** (R3; 2 gussets por boss) — suaviza a costura, reduz concentração de tensão e melhora a impressão FDM.
+- **v0.12**: **rosca dupla** — o corpo colado no tubo virou **miolo central** de 60 mm entre duas espigas rosqueadas (total 180 mm); cada tubo recebe uma fêmea; tirantes só no miolo (furo livre Ø80 nas espigas, Ø56 no miolo). Lábios de 1 mm; chanfro nas duas pontas.
+- **v0.13**: **rosca dupla sem miolo e tirantes de ponta a ponta** — o miolo e os lábios de 1 mm saíram; o macho são duas espigas de 60 mm com lábio central de 0,4 mm (120,4 mm); lábio da fêmea 0,4 mm; tubos afastados 1,2 mm; tirantes/bosses de ponta a ponta (haste M3×115); furo montado Ø56 (bosses em todo o comprimento).
 
 ## Pendências
 
 - [ ] **Imprimir o conjunto** (1 macho + 2 fêmeas) e testar rosqueamento: a folga mínima no STL é 0,077 mm (chute típico FDM); ajustar `rosca_tol`/`larg_groove` se preciso.
 - [ ] Medir os tubos reais (ID/OD e espessura) e confirmar a profundidade de colagem das fêmeas em cada ponta.
 - [ ] **Definir #10** (inserts de latão × rosca impressa) e **#11** (reforço) com o Angelo.
-- [ ] Ensaio de carga da junta (axial e torque) e verificar delaminação das espigas sem tirantes.
-- [ ] Decidir o comprimento do miolo (60 mm hoje): cada junta cresce 60 mm e o conjunto pesa 548 g em ABS.
-- [ ] Decidir M3 vs M4/M5; para M4/M5 conferir o comprimento do tirante (a geometria do furo é paramétrica).
+- [ ] Ensaio de carga da junta (axial e torque) e verificar delaminação com os tirantes de ponta a ponta.
+- [ ] Conferir na peça impressa o lábio central de 0,4 mm e os lábios das fêmeas de 0,4 mm (0,4 = 1 camada com bico 0,4; se não sair definido, rever espessura/chanfro).
+- [ ] Decidir M3 vs M4/M5; para M3 haste **115 mm** (M3×115); para M4/M5 conferir comprimento (furo/porca acompanham a tabela).
 
 ## Ferramentas / como validar
 
